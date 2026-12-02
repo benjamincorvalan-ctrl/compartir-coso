@@ -1,0 +1,155 @@
+<!DOCTYPE html>                                              <!-- avisa que es un documento HTML5 -->
+<html lang="es">                                              <!-- página en español -->
+<head>                                                        <!-- datos invisibles de la página -->
+  <meta charset="UTF-8">                                      <!-- para que se vean tildes y ñ -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- se adapta al celular -->
+  <title>Películas épicas 777</title>                         <!-- texto de la pestaña -->
+  <link href="https://fonts.googleapis.com/css2?family=Graduate&display=swap" rel="stylesheet"> <!-- carga la tipografía de títulos -->
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="inicio.css">                  <!-- conecta el archivo CSS -->
+
+  <style>
+    .tarjeta.oculto{
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="pagina-inicio">                                                        <!-- todo lo visible -->
+  <header class="cabecera con-sesion">                                   <!-- bloque del título (clase = nombre para el CSS) -->
+    <details class="sesion-caja" id="sesionCaja">             <!-- <details> = caja que se abre y cierra al hacer clic, sin JavaScript -->
+        <summary id="resumenSesion">Iniciar sesión ▾</summary>  <!-- lo único que se ve siempre: botón pequeño (JS pone tu nombre al entrar) -->
+        <div class="sesion-panel">                              <!-- panel que se despliega al abrir -->
+          <h3 id="titulo-login">Inicia sesión</h3>              <!-- cambia a "Hola, nombre" al entrar -->
+          <form id="formLogin">                                 <!-- formulario; JS captura el envío -->
+            <input id="usuario" placeholder="Nombre de usuario" required> <!-- required = no se puede dejar vacío -->
+            <input id="clave" type="password" placeholder="Contraseña" required> <!-- type=password oculta los puntos -->
+            <button type="submit">Entrar</button>               <!-- envía el formulario = iniciar sesión -->
+            <a href="registro.html" style = "display: block; text-align: center; margin-top: 10px; font-size: 0.85rem; color: var(--dorado); text-decoration: underline;">¿No tienes cuenta?</a>
+          </form>
+          <p id="mensaje"></p>                                  <!-- aquí JS escribe errores o éxito -->
+          <button type="button" id="perfil" hidden>Ver perfil</button>
+          <button type="button" id="salir" hidden>Cerrar sesión</button> <!-- oculto hasta iniciar sesión -->
+          <button type="button" id="invitado" hidden>Entrar como invitado</button>   <!-- acceso sin cuenta -->
+        </div>
+      </details>   <!-- cajita de sesión: esquina superior derecha del panel -->
+    <h1><img class="logo" src="logo.png" alt="Logo CineBit">Películas épicas 777</h1> <!-- título principal con logo -->
+    <p>Donde la magia del cine es mágica</p>                  <!-- eslogan -->
+  </header>
+
+  <nav class="barra">                                         <!-- barra de búsqueda y géneros -->
+    <input type="search" id="inputBusqueda" aria-label="Buscar película" placeholder="Buscar película...">    <!-- campo de búsqueda -->
+    <select id="selectGenero" aria-label="Filtrar por género">                                                  <!-- lista desplegable de géneros -->
+      <option value = "todos">Todos los géneros</option>                      <!-- opción por defecto -->
+      <option value = "accion">Acción</option>                                 <!-- género -->
+      <option value = "fantasia">Fantasía</option>                               <!-- género -->
+      <option value = "suspenso">Suspenso</option>                               <!-- género -->
+      <option value = "terror">Terror</option>                                 <!-- género -->
+      <option value = "comedia"> Comedia</option>
+          <option value="aventura">Aventura</option> <!-- Filtro de aventura. -->
+      <option value="animacion">Animación</option> <!-- Filtro de animación. -->
+      <option value="cienciaficcion">Ciencia ficción</option> <!-- Filtro de ciencia ficción. -->
+      <option value="drama">Drama</option> <!-- Filtro de drama. -->
+      <option value="musical">Musical</option> <!-- Filtro de musical. -->
+      <option value="romance">Romance</option> <!-- Filtro de romance. -->
+    </select>
+    <a href="catalogo.html" class="boton-catalogo"><span aria-hidden="true">🎬</span> Ver catálogo <span class="catalogo-flecha" aria-hidden="true">›</span></a>         <!-- enlace al catálogo -->
+    <!-- Acceso al perfil: solo se muestra si hay una sesión activa. -->
+    <a href="user.html" id="botonRincon" class="boton-rincon" hidden><span aria-hidden="true">★</span> Mi rincón cinéfilo <span aria-hidden="true">›</span></a>
+  </nav>
+
+  <!-- Distribución de tres columnas del inicio de CineBit -->
+  <main class="inicio-layout">
+    <!-- Columna izquierda: tres paneles de altura independiente. -->
+    <aside class="inicio-izquierda" aria-label="Descubrir cine">
+    <section class="inicio-lateral inicio-aleatoria" aria-labelledby="tituloAleatoria">
+      <h2 id="tituloAleatoria">¿Qué vemos?</h2>
+      <div class="dado-cine" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p>¿No sabes qué ver hoy?</p>
+      <!-- Filtros opcionales exclusivos de la película aleatoria. -->
+      <details class="filtros-aleatoria" id="filtrosAleatoria">
+        <summary id="resumenFiltrosAleatoria"><span aria-hidden="true">⚙</span> Filtros opcionales <span class="filtro-chevron" aria-hidden="true">▾</span></summary>
+        <div class="filtros-aleatoria-panel">
+          <label for="generoAleatoria">Género de la película</label>
+          <select id="generoAleatoria">
+            <option value="todos">Todos los géneros</option>
+            <option value="accion">Acción</option>
+            <option value="animacion">Animación</option>
+            <option value="aventura">Aventura</option>
+            <option value="cienciaficcion">Ciencia ficción</option>
+            <option value="comedia">Comedia</option>
+            <option value="drama">Drama</option>
+            <option value="fantasia">Fantasía</option>
+            <option value="musical">Musical</option>
+            <option value="romance">Romance</option>
+            <option value="suspenso">Suspenso</option>
+            <option value="terror">Terror</option>
+          </select>
+          <button type="button" id="aplicarFiltrosAleatoria" class="boton-lateral">Aplicar filtros</button>
+        </div>
+      </details>
+      <p id="estadoFiltroAleatoria" class="inicio-ayuda" role="status"></p>
+      <button type="button" id="botonAleatoria" class="boton-aleatoria">Película aleatoria</button>
+      <p class="inicio-ayuda">¡Sorpréndeme!</p>
+    </section>
+
+    <!-- Curiosidades cinematográficas; el contenido se actualiza desde index.js. -->
+    <section class="inicio-lateral inicio-curiosidades" aria-labelledby="tituloCuriosidades">
+      <h2 id="tituloCuriosidades">¿Sabías que...?</h2>
+      <div aria-live="polite" class="curiosidad-contenido">
+        <a id="curiosidadFicha" class="curiosidad-ficha" hidden><img id="curiosidadPoster" alt="" loading="lazy"><span id="curiosidadPeli"></span></a>
+        <p id="curiosidadTexto"></p>
+      </div>
+      <button type="button" id="otraCuriosidad" class="boton-lateral">Otra curiosidad <span aria-hidden="true">↻</span></button>
+    </section>
+
+    <!-- Estadísticas calculadas con el catálogo y los datos guardados. -->
+    <section class="inicio-lateral inicio-numeros" aria-labelledby="tituloNumeros">
+      <h2 id="tituloNumeros">Cine en números</h2>
+      <dl class="lista-estadisticas">
+        <div><dt><span class="estadistica-icono" aria-hidden="true">🎬</span>Películas disponibles</dt><dd id="totalPeliculas">0</dd></div>
+        <div><dt><span class="estadistica-icono" aria-hidden="true">👥</span>Usuarios registrados</dt><dd id="totalUsuarios">0</dd></div>
+        <div><dt><span class="estadistica-icono" aria-hidden="true">💬</span>Reseñas publicadas</dt><dd id="totalResenas">0</dd></div>
+        <div><dt><span class="estadistica-icono" aria-hidden="true">♥</span>Favoritos guardados</dt><dd id="totalFavoritos">0</dd></div>
+      </dl>
+      <p class="inicio-ayuda">¡Nuestra comunidad sigue creciendo!</p>
+      <small class="estadistica-origen">Datos de este navegador</small>
+    </section>
+    </aside>
+
+    <section class="inicio-centro" aria-label="Películas">
+      <section class="inicio-bloque" aria-labelledby="tituloPopulares">
+        <h2 id="tituloPopulares">Películas populares</h2>
+        <p class="inicio-ayuda" id="detallePopulares"></p>
+        <div class="carrusel-caja" id="cajaPopulares"></div>
+      </section>
+      <section class="inicio-bloque" aria-labelledby="tituloPositivas">
+        <h2 id="tituloPositivas">Mejor valoradas</h2>
+        <p class="inicio-ayuda" id="detallePositivas"></p>
+        <div class="carrusel-caja" id="cajaPositivas"></div>
+      </section>
+      <section class="inicio-bloque" aria-labelledby="tituloRecomendadas">
+        <h2 id="tituloRecomendadas">Recomendadas para ti</h2>
+        <p class="inicio-ayuda" id="detalleRecomendadas"></p>
+        <div class="carrusel-caja" id="cajaRecomendadas"></div>
+      </section>
+      <p id="inicioEstado" role="status" class="inicio-ayuda"></p>
+    </section>
+
+    <aside class="inicio-lateral inicio-resenas" aria-labelledby="tituloResenasPopulares">
+      <h2 id="tituloResenasPopulares">Reseñas populares</h2>
+      <p id="detalleResenas" class="inicio-ayuda"></p>
+      <div id="resenasPopulares" class="inicio-lista-resenas"></div>
+    </aside>
+  </main>
+
+  <footer>                                                    <!-- pie de página -->
+    <a href="about.html">Más información sobre la página</a>  <!-- enlace a "Quiénes somos" -->
+    <p>Películas épicas 2026</p>                              <!-- derechos -->
+  </footer>
+  <script src="peliculas.js"></script>
+  <script src="index.js"></script>
+  <!-- fin -->
+</body>
+</html>

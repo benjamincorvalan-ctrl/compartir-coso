@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha de Película - CineBit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Graduate&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body class="pagina-interna">
+
+  <!-- Botón fijo para volver -->  <a class="volver-inicio-superior" href="index.html" aria-label="Volver a la página principal">
+    <span aria-hidden="true">←</span>Inicio
+  </a>
+
+  <header class="cabecera">
+    <h1 id="tituloCabecera">Cargando película...</h1>
+    <p id="subtituloCabecera"></p>
+    <p id="change" hidden></p>
+  </header>
+
+  <p id="errorFicha" role="alert" hidden></p>
+  <main class="detalle-pelicula" hidden>
+    <!-- Columna 1, bloque de la izquierda: Portada, estrellas e IMDb -->
+    <section class="ficha">
+      <img id="posterPeli" src="" alt="Portada">
+      <p>Califica esta película:</p>
+       <div class="star-rating"> <!-- estrellas -->
+        <input type="radio" id="star5" name="rating" value="5"><label for="star5">★</label> <!-- Estrella de 5 punto(s). -->
+        <input type="radio" id="star4" name="rating" value="4"><label for="star4">★</label> <!-- Estrella de 4 punto(s). -->
+        <input type="radio" id="star3" name="rating" value="3"><label for="star3">★</label> <!-- Estrella de 3 punto(s). -->
+        <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label> <!-- Estrella de 2 punto(s). -->
+        <input type="radio" id="star1" name="rating" value="1"><label for="star1">★</label> <!-- Estrella de 1 punto(s). -->
+      </div>
+      <div class="ver-ahora" style="display: flex; flex-direction: column; gap: 16px; margin-top: 14px;">
+        <button type = "button" id="botonFavorito" class="boton-favorito">❤ Añadir a favoritos</button>
+        <a id="linkImdb" href="#" target="_blank" rel="noopener">Ver en IMDb</a>
+        <button type = "button" id="enRev" hidden>Revisión Admin</button>
+      </div>
+    </section>
+
+    <!-- Columna 2: Tráiler y Sinopsis (siempre visibles sin importar la edad :b) -->
+    <section class="panel-trailer">
+      <h2>Tráiler Oficial</h2>
+      <div class="video-responsive">
+        <iframe id="iframeTrailer" src="" title="Tráiler" allowfullscreen></iframe>
+      </div>
+      <div class="sinopsis">
+        <h3>Sinopsis</h3>
+        <p id="textoSinopsis"></p>
+      </div>
+    </section>
+
+    <!-- Columna 3: Reseñas con el contenedor de filtro de edad -->
+    <section class="resenas" id="filtro-edad-contenedor" data-edad="0" style="position: relative;">
+      <h2>Reseñas de la comunidad</h2>
+
+      <!-- Capa de bloqueo visual por edad (la controla resenas.js) -->
+      <div id="overlayOjo" class="overlay-ojo oculto">
+        <p><strong>Contenido restringido por edad</strong></p>
+        <p class="advertencia-contenido">Las reseñas de esta película están ocultas porque superan tu clasificación de edad.</p>
+        <button type="button" class="btn-revelar" onclick="desbloquearReseñas()">Ver de todas formas</button>
+      </div>
+
+      <p id="avisoResena" hidden></p>
+
+      <form id="formResena" hidden>
+        <textarea name="texto" rows="3" placeholder="Escribe tu opinión sobre la película..." required></textarea>
+        <button type="submit">Publicar reseña</button>
+      </form>
+
+      <div id="listaResenas"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Películas épicas 2026</p>
+  </footer>
+
+  <!-- Catálogo de datos -->
+  <script src="peliculas.js"></script>
+
+  <!-- 2. Rellenamos esta ficha ANTES de ejecutar resenas.js -->
+  <script>
+    (() => {
+    function mostrarErrorFicha(mensaje) {
+      document.getElementById("tituloCabecera").textContent = "No se pudo cargar la película";
+      const aviso = document.getElementById("errorFicha");
+      aviso.textContent = mensaje;
+      aviso.hidden = false;
+    }
+    if (typeof PELICULAS === "undefined" || !Array.isArray(PELICULAS)) {
+      mostrarErrorFicha("No se encontró el catálogo. Revisa que peliculas.js esté en la misma carpeta y correctamente publicado.");
+      return;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const idBuscado = params.get("id");
+    const peliActual = PELICULAS.find(p => p.id === idBuscado);
+    if (!peliActual) {
+      mostrarErrorFicha("La película solicitada no existe. Regresa al inicio y selecciona otra.");
+      return;
+    }
+
+    // Configura los atributos que resenas.js necesita para guardar reseñas y bloquear por edad
+    document.body.dataset.pelicula = peliActual.id;
+    document.body.dataset.titulo = peliActual.titulo;
+    document.getElementById("filtro-edad-contenedor").setAttribute("data-edad", peliActual.edad);
+
+    // Rellena los datos visuales de la película
+    document.title = `${peliActual.titulo} (${peliActual.anio}) - CineBit`;
+    document.getElementById("tituloCabecera").textContent = `${peliActual.titulo} (${peliActual.anio})`;
+    
+    const etiquetaEdad = peliActual.edad === 0 ? "Todo Espectador" : `Clasificación +${peliActual.edad}`;
+    document.getElementById("subtituloCabecera").textContent = `${etiquetaEdad} · ${peliActual.generos.join(", ").toUpperCase()}`;
+
+    const img = document.getElementById("posterPeli");
+    img.src = peliActual.poster;
+    img.alt = "Portada de " + peliActual.titulo;
+
+    // Convierte enlaces de YouTube normales al formato compatible con iframe.
+    const iframe = document.getElementById("iframeTrailer");
+    try {
+      const trailer = new URL(peliActual.trailer);
+      const videoId = trailer.hostname === "youtu.be" ? trailer.pathname.slice(1) :
+        ["www.youtube.com", "youtube.com", "m.youtube.com"].includes(trailer.hostname) ?
+          (trailer.searchParams.get("v") || trailer.pathname.match(/^\/embed\/([^/]+)$/)?.[1]) : null;
+      if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) throw new Error("Tráiler no disponible");
+      iframe.src = `https://www.youtube.com/embed/${videoId}`;
+    } catch {
+      const mensaje = document.createElement("p");
+      mensaje.textContent = "Tráiler no disponible.";
+      iframe.replaceWith(mensaje);
+    }
+    document.getElementById("textoSinopsis").textContent = peliActual.sinopsis;
+    document.getElementById("linkImdb").href = peliActual.imdb || "#";
+
+    const botonFavorito = document.getElementById("botonFavorito");
+    const usuarioActivo = localStorage.getItem("sesion"); // Obtiene el usuario actual
+
+    function obtenerFavoritosUsuario() {
+      if (!usuarioActivo) return [];
+      const todosFavoritos = JSON.parse(localStorage.getItem("favoritos_cinebit") || "{}");
+      return todosFavoritos[usuarioActivo] || []; // Devuelve los IDs de películas del usuario
+    }
+
+    function actualizarBotonFavorito() { // Actualizará el texto y lo visual del botón si es que la película ya fue añadida a favoritos
+      if (!botonFavorito) return;
+      if (!usuarioActivo) {
+        botonFavorito.textContent = "❤ Inicia sesión para guardar";
+        botonFavorito.disabled = true; // Desactiva el botón si no hay inición sesiada
+        return;
+      }
+
+      const listaFavs = obtenerFavoritosUsuario();
+      const esFavorita = listaFavs.includes(peliActual.id); // Comprueba si el ID actual está en la lista
+
+      if (esFavorita) {
+        botonFavorito.textContent = "❤ En tus favoritos";
+        botonFavorito.classList.add("activo");
+      } else {
+        botonFavorito.textContent = "♡ Añadir a favoritos";
+        botonFavorito.classList.remove("activo");
+      }
+    }
+    if (botonFavorito) { // Agrega o quita la película 
+      botonFavorito.addEventListener("click", () => {
+        if (!usuarioActivo) return;
+
+        const todosFavoritos = JSON.parse(localStorage.getItem("favoritos_cinebit") || "{}");
+        const listaFavs = todosFavoritos[usuarioActivo] || [];
+        const indice = listaFavs.indexOf(peliActual.id);
+
+        if (indice === -1) {
+          listaFavs.push(peliActual.id);
+        } else {
+          listaFavs.splice(indice, 1)
+        }
+        todosFavoritos[usuarioActivo] = listaFavs; // Actualiza el arreglo del usuario
+        localStorage.setItem("favoritos_cinebit", JSON.stringify(todosFavoritos));
+        actualizarBotonFavorito();
+      });
+
+      actualizarBotonFavorito(); // Ejecuta la verificación al cargar la página
+    }  
+    document.querySelector("main.detalle-pelicula").hidden = false;
+    // Carga reseñas solo después de identificar y rellenar una película válida.
+    const scriptResenas = document.createElement("script");
+    scriptResenas.src = "resenas.js";
+    scriptResenas.onerror = () => {
+      document.getElementById("listaResenas").textContent = "No fue posible cargar las reseñas.";
+    };
+    document.body.append(scriptResenas);
+    })();
+  </script>
+</body>
+</html>

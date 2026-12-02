@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Adapta la visualización de la página según el acho de la pantalla -->
+  <title>Crear Cuenta - CineBit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Graduate&display=swap" rel="stylesheet"> <!-- Importa la tipografría -->
+  <link rel="stylesheet" href="estilo.css"> <!-- Conecta el archivo con el css de estilo para que el diseño se vea igual-->
+</head>
+<body class="pagina-interna"> <!-- Abre el cuerpo de la página-->
+
+  <a href="index.html" class="volver-inicio-superior"><span>←</span> Inicio</a> <!-- Enlace para vovler a la página de inicio -->
+
+  <main>
+    <div class="ficha" style="max-width: 420px; margin: 40px auto; text-align: left;"> <!-- Contenedor para agrupar elementos del formulario -->
+      <h2 style="text-align: center; color: var(--dorado);">Crear Cuenta</h2> <!-- Encabezado -->
+
+      <form id="formRegistro" style="display: flex; flex-direction: column; gap: 10px;"> <!-- Formulario para que el usuario se registre-->
+        <label>Nombre de usuario:</label>  <!-- Etiqueta descriptiva -->
+        <input id="usuario" name="usuario" type="text" minlength="6" maxlength="20" required> <!-- Campo para el nombre de usuario, el "required" indica que este debe de ser obligatorio-->
+
+        <label>Correo electrónico:</label>
+        <input id="correo" name="correo" type="email" required>
+
+        <label>Contraseña:</label> <!-- Etiqueta descriptiva -->
+        <input id="clave" name="clave" type="password" minlength="6" maxlength="128" required> <!-- Contraseña, al igual que el de usuario, es oblñigatorio-->
+
+        <label>Fecha de nacimiento:</label> <!-- Etiqueta descriptiva -->
+        <input id="fechaNac" name="fechaNac" type="date" style="font-family: inherit;" required> <!-- Agrega la fecha de nacimiento para posteriormente aplicar filtros de edad. Es obligatoria -->
+
+        <p id="mensaje" style="color: var(--dorado); text-align: center; font-weight: bold;"></p> <!-- Párrafo vacío momentaneamente que se utilizará para mostrar menajes al usuario ("Cuenta creada", "cuenta existente", etc)-->
+
+        <button type="submit" style="margin-top: 10px;">Registrarme</button> <!-- Botón para registrarse, el "submit" indica que se debe de enviar el formulario, al activarlo (presionar el botón) JS gestionará posteriormente el proceso-->
+      </form>
+    </div>
+  </main>
+
+  <script src ="filtros.js"></script> <!-- Se importa filtros.js para reutilziar la función de validarFechaNacimiento -->
+  <script>
+    const formRegistro = document.getElementById("formRegistro"); // Busca el archivo HTML a través de un identifiacdor y lo guarda en una variable
+    const msg = document.getElementById("mensaje");  // Permite mostrar mensajes ya sean de error o exíto
+    const inputUsuario = document.getElementById("usuario");
+
+    function reemplazarEspacios(e){
+      e.target.value = e.target.value.replace(/\s+/g, "_"); // Detecta los espacios en blanco y los reemplaza por la barrita baja
+    }
+    if(inputUsuario) inputUsuario.addEventListener("input", reemplazarEspacios);
+
+    if (formRegistro) {
+  formRegistro.onsubmit = async (e) => {
+    e.preventDefault();
+
+    const u = formRegistro.elements.namedItem("usuario").value.trim();
+    const c = formRegistro.elements.namedItem("clave").value; // No modificar ni recortar la contraseña
+    const f = formRegistro.elements.namedItem("fechaNac").value;
+    const correoInput = formRegistro.elements.namedItem("correo");
+    const correo = correoInput ? correoInput.value.trim().toLowerCase() : "";
+
+    if (!u || !correo || !c || !f) {
+      if (msg) msg.textContent = "Completa todos los campos";
+      return;
+    }
+
+    if (u.length < 6 || u.length > 20) {
+      if (msg) msg.textContent = "El nombre de usuario debe tener entre 6 y 20 caracteres.";
+      return;
+    }
+
+    if (c.length < 12 || c.length > 128) {
+      if (msg) msg.textContent = "La contraseña debe tener entre 12 y 128 caracteres.";
+      return;
+    }
+
+    const validacionFecha = validarFechaNacimiento(f);
+    if (!validacionFecha.valida) {
+      if (msg) msg.textContent = validacionFecha.mensaje;
+      return;
+    }
+
+    if (msg) msg.textContent = "Registrando…";
+
+    try {
+      const respuesta = await fetch("http://localhost:3000/api/usuarios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          usuario: u,
+          correo,
+          clave: c,
+          fechaNac: f
+        })
+      });
+
+      const resultado = await respuesta.json().catch(() => ({}));
+
+
+      if (!respuesta.ok) {
+        if (msg) {
+          msg.style.color = "#f44336";
+          msg.textContent =
+            resultado.mensaje ||
+            resultado.message ||
+            resultado.error ||
+            "No se pudo completar el registro.";
+        }
+        return;
+      }
+
+      // No guardes la contraseña ni marques una sesión aquí:
+      // el registro no necesariamente inicia sesión.
+      if (msg) {
+        msg.style.color = "#4caf50";
+
+        msg.textContent = "¡Cuenta creada! Redirigiendo...";
+      }
+
+      localStorage.setItem("fechaNacimiento", f);
+      
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 1000);
+    } catch {
+      if (msg) {
+        msg.style.color = "#f44336";
+        msg.textContent = "No se pudo conectar con el servidor.";
+      }
+    }
+  };
+}
+  </script>
+</body>
+</html>

@@ -1,0 +1,1112 @@
+:root {                                   /* :root = variables globales, se definen una vez y se usan en todo el CSS */
+  --fondo: #170505;                       /* negro rojizo del fondo (igual que el PPT) */
+  --rojo: #7a0e0e;                        /* rojo principal */
+  --rojo-oscuro: #4a0808;                 /* rojo oscuro para sombras y tarjetas */
+  --dorado: #ffc700;                      /* dorado (el mismo de las estrellas) */
+  --crema: #f3e9de;                       /* blanco cálido para textos */
+}
+
+* { box-sizing: border-box; }             /* el padding no agranda las cajas: más fácil calcular tamaños */
+
+body {                                    /* estilo de toda la página */
+  margin: 0;                              /* quita el margen blanco que trae el navegador */
+  padding: 0 60px;                        /* deja espacio a los lados para las tiras de película */
+  background: var(--fondo);               /* fondo negro rojizo usando la variable */
+  color: var(--crema);                    /* color de texto por defecto */
+  font-family: "Segoe UI", Arial, sans-serif; /* letra del texto normal (si falla una, usa la siguiente) */
+  text-align: center;                     /* centra el contenido */
+}
+
+body::before, body::after {               /* dos elementos "falsos": serán las tiras de película izq. y der. */
+  content: "";                            /* obligatorio para que el elemento exista */
+  position: fixed;                        /* quedan pegados al borde aunque se haga scroll */
+  top: 0; bottom: 0;                      /* ocupan todo el alto de la pantalla */
+  width: 38px;                            /* ancho de la tira */
+  background-color: #000;                 /* tira negra */
+  background-image: linear-gradient(to bottom, var(--crema) 14px, transparent 14px); /* dibuja un "agujerito" de 14px */
+  background-size: 14px 32px;             /* cada agujero mide 14px de ancho y se repite cada 32px */
+  background-repeat: repeat-y;            /* se repite hacia abajo */
+  background-position: center top;        /* agujeros centrados en la tira */
+}
+body::before { left: 0; }                 /* la primera tira va a la izquierda */
+body::after { right: 0; }                 /* la segunda va a la derecha */
+
+.cabecera {                               /* bloque del título */
+  margin: 30px auto;                      /* separación arriba/abajo y centrado */
+  padding: 25px;                          /* espacio interior */
+  background: var(--rojo-oscuro);         /* panel rojo oscuro como "pantalla de cine" */
+  border: 4px solid #000;                 /* marco negro */
+  border-radius: 10px;                    /* esquinas redondeadas */
+}
+.cabecera h1 {                            /* el título principal */
+  margin: 0;                              /* sin margen extra */
+  font-family: "Graduate", Impact, serif; /* tipografía de cine (Google Fonts); Impact si no carga */
+  font-size: clamp(1.8rem, 5vw, 3.5rem);  /* tamaño que se adapta: mínimo 1.8rem, máximo 3.5rem */
+  letter-spacing: 3px;                    /* separa las letras */
+  text-transform: uppercase;              /* todo en mayúsculas */
+  color: #fff;                            /* blanco puro */
+  text-shadow: 3px 3px 0 #000;            /* sombra negra estilo afiche */
+}
+.cabecera img { vertical-align: middle; margin-right: 12px; } /* el logo se alinea con el texto */
+.cabecera p { color: var(--dorado); font-style: italic; margin: 8px 0 0; } /* eslogan dorado y en cursiva */
+
+.barra {                                  /* franja de búsqueda y géneros */
+  display: flex;                           /* pone los elementos en fila */
+  flex-wrap: wrap;                         /* si no caben, bajan a la siguiente línea */
+  gap: 12px;                               /* espacio entre elementos */
+  justify-content: center;                 /* centrados */
+  margin-bottom: 30px;                     /* espacio debajo */
+}
+input, select, button {                    /* mismo estilo para campos y botones */
+  padding: 10px 14px;                      /* espacio interior */
+  border: 2px solid var(--rojo);           /* borde rojo */
+  border-radius: 6px;                      /* esquinas suaves */
+  background: #000;                        /* fondo negro */
+  color: var(--crema);                     /* texto crema */
+  font-size: 1rem;                         /* tamaño normal */
+}
+button {                                   /* botones */
+  background: var(--rojo);                 /* rojo sólido */
+  cursor: pointer;                         /* manito al pasar el mouse */
+  font-weight: bold;                       /* texto en negrita */
+}
+button:hover { background: var(--dorado); color: #000; } /* al pasar el mouse se vuelve dorado */
+a { color: var(--dorado); }                /* los enlaces son dorados */
+
+h2 {                                       /* subtítulos de sección */
+  font-family: "Graduate", Impact, serif;  /* misma tipografía de cine */
+  text-transform: uppercase;               /* mayúsculas */
+  letter-spacing: 2px;                     /* letras separadas */
+}
+
+.carrusel-caja {                           /* contiene flechas + carrusel */
+  display: flex;                           /* flecha, lista, flecha en fila */
+  align-items: center;                     /* alineadas al centro vertical */
+  gap: 10px;                               /* espacio entre ellos */
+}
+.carrusel {                                /* la lista horizontal de películas */
+  display: flex;                           /* tarjetas una al lado de otra */
+  gap: 20px;                               /* espacio entre tarjetas */
+  overflow-x: auto;                        /* scroll horizontal cuando no caben */
+  scroll-snap-type: x mandatory;           /* al deslizar, se "pega" a cada tarjeta */
+  scroll-behavior: smooth;                 /* desplazamiento suave */
+  padding: 15px;                           /* aire alrededor */
+  flex: 1;                                 /* ocupa el espacio libre entre las flechas */
+}
+.tarjeta {                                 /* cada película */
+  flex: 0 0 240px;                         /* ancho fijo de 240px, no se encoge */
+  scroll-snap-align: center;               /* punto donde se "pega" al deslizar */
+  background: var(--rojo-oscuro);          /* fondo rojo oscuro */
+  border: 4px solid #000;                  /* marco negro de "fotograma" */
+  padding: 8px;                            /* espacio entre marco y afiche */
+  text-decoration: none;                   /* sin subrayado */
+  color: var(--crema);                     /* texto crema */
+  transition: transform 0.3s;              /* animación suave al agrandarse */
+}
+.tarjeta:hover { transform: scale(1.06); border-color: var(--dorado); } /* al pasar el mouse: crece y borde dorado */
+.tarjeta img { width: 100%; height: 330px; object-fit: cover; display: block; } /* afiche del mismo tamaño sin deformarse */
+.tarjeta span { display: block; margin-top: 8px; font-weight: bold; } /* título bajo el afiche */
+.flecha { font-size: 1.6rem; padding: 6px 14px; } /* flechas ‹ › más grandes */
+
+.login {                                   /* recuadro de inicio de sesión */
+  max-width: 420px;                        /* ancho máximo */
+  margin: 40px auto;                       /* centrado con espacio arriba/abajo */
+  padding: 20px;                           /* espacio interior */
+  background: var(--rojo-oscuro);          /* fondo rojo oscuro */
+  border: 4px solid #000;                  /* marco negro */
+  border-radius: 10px;                     /* esquinas redondeadas */
+}
+.login input { width: 100%; margin-bottom: 10px; } /* campos de ancho completo, separados */
+#mensaje { min-height: 1.4em; color: var(--dorado); font-weight: bold; } /* mensaje de error/éxito (reserva su espacio) */
+
+footer { margin: 40px 0 20px; padding-top: 15px; border-top: 2px solid var(--rojo); font-size: 0.9rem; } /* pie con línea roja arriba */
+
+/* ===== PÁGINAS INTERNAS: fichas de película y perfil ===== */
+main { max-width: 1200px; margin: 0 auto; }            /* en pantallas gigantes el contenido no pasa de 1200px */
+img { max-width: 100%; }                                /* ninguna imagen se sale de su caja */
+.ficha { max-width: 420px; margin: 30px auto; padding: 20px; background: var(--rojo-oscuro); border: 4px solid #000; border-radius: 10px; } /* tarjeta de la película */
+.ficha img { width: 100%; max-width: 300px; height: auto; border: 4px solid #000; } /* afiche con marco, se achica en pantallas chicas */
+.star-rating { display: flex; flex-direction: row-reverse; justify-content: center; font-size: 36px; } /* estrellas en fila, centradas (row-reverse = orden 1 a 5) */
+.star-rating input { display: none; }                   /* oculta los botoncitos redondos */
+.star-rating label { color: #555; cursor: pointer; }    /* estrella apagada en gris */
+.star-rating label:hover, .star-rating label:hover ~ label, .star-rating input:checked ~ label { color: var(--dorado); } /* se ilumina al pasar el mouse o elegir */
+.perfil { max-width: 420px; margin: 30px auto; padding: 20px; background: var(--rojo-oscuro); border: 4px solid #000; border-radius: 10px; } /* tarjeta del perfil */
+.avatar { width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--dorado); object-fit: cover; } /* foto redonda con borde dorado */
+.favoritos { max-width: 420px; margin: 0 auto; padding-left: 0; list-style-position: inside; } /* lista de favoritos */
+.favoritos li { background: var(--rojo-oscuro); border-left: 4px solid var(--dorado); margin: 8px 0; padding: 10px; text-align: left; } /* cada favorito como franja */
+.volver { display: inline-block; margin: 25px 0; }     /* enlace de regreso con espacio alrededor */
+
+/* ===== ADAPTACIÓN A DISTINTAS PANTALLAS ===== */
+@media (min-width: 1400px) {                            /* pantallas muy grandes */
+  .tarjeta { flex-basis: 280px; }                       /* tarjetas más anchas */
+  .tarjeta img { height: 380px; }                       /* afiches más altos */
+}
+@media (max-width: 900px) {                             /* tablets */
+  .tarjeta { flex-basis: 210px; }                       /* tarjetas un poco más chicas */
+  .tarjeta img { height: 280px; }                       /* afiches más bajos */
+}
+@media (max-width: 600px) {                             /* celulares */
+  body { padding: 0 30px; }                             /* menos espacio lateral */
+  body::before, body::after { width: 22px; background-size: 9px 24px; background-image: linear-gradient(to bottom, var(--crema) 10px, transparent 10px); } /* tiras más finas */
+  .cabecera { padding: 15px; margin: 20px auto; }       /* título más compacto */
+  .barra > * { width: 100%; }                           /* búsqueda y género ocupan todo el ancho */
+  .tarjeta { flex-basis: 180px; }                       /* tarjetas chicas para ver la siguiente asomándose */
+  .tarjeta img { height: 240px; }                       /* afiches más bajos */
+  .flecha { display: none; }                            /* en el celular se desliza con el dedo, sin flechas */
+  .star-rating { font-size: 30px; }                     /* estrellas un poco más chicas */
+}
+
+/* ===== RESEÑAS ===== */
+[hidden] { display: none !important; }                  /* el atributo hidden siempre oculta, aunque otro CSS diga lo contrario */
+textarea { width: 100%; padding: 10px; border: 2px solid var(--rojo); border-radius: 6px; background: #000; color: var(--crema); font-size: 1rem; font-family: inherit; resize: vertical; margin-bottom: 10px; } /* caja de texto con el mismo estilo que los campos */
+.resenas { max-width: 600px; margin: 30px auto; padding: 20px; background: var(--rojo-oscuro); border: 4px solid #000; border-radius: 10px; text-align: left; } /* tarjeta que contiene las reseñas */
+.resena { border-left: 4px solid var(--dorado); background: #000; padding: 10px 14px; margin: 10px 0; } /* cada reseña, con franja dorada */
+.resena strong { color: var(--dorado); }                /* autor y fecha en dorado */
+.resena p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; } /* respeta saltos de línea y corta palabras largas */
+
+/* ===== LOGO ===== */
+.logo { height: 70px; width: auto; background: var(--crema); border-radius: 12px; padding: 6px; vertical-align: middle; margin-right: 12px; } /* el logo es negro: se pone sobre un fondo crema para que se vea en el fondo oscuro */
+
+/* ===== NUEVO DISEÑO: PORTADA A LA IZQUIERDA, TRÁILER A LA DERECHA ===== */
+.detalle-pelicula {
+  display: grid;                           /* grid organiza los elementos en columnas. */
+  grid-template-columns: minmax(250px, 360px) minmax(0, 1fr); /* izquierda para el afiche, derecha flexible. */
+  gap: 24px;                               /* separación entre ambas columnas. */
+  align-items: start;                      /* ambas cajas comienzan a la misma altura. */
+  max-width: 1100px;                       /* evita que el diseño se estire demasiado. */
+  margin: 30px auto;                       /* centra el conjunto y lo separa de los títulos. */
+}
+
+.detalle-pelicula .ficha {
+  width: 100%;                             /* la ficha ocupa el ancho disponible de su columna. */
+  max-width: none;                         /* quita el límite previo de 420px solo en este diseño. */
+  margin: 0;                               /* el grid se encarga de ubicarla. */
+}
+
+.panel-trailer {
+  min-width: 0;                            /* permite que el video se encoja sin desbordarse. */
+  padding: 20px;                           /* espacio interior alrededor del video y texto. */
+  background: var(--rojo-oscuro);          /* mismo color de fondo que la ficha. */
+  border: 4px solid #000;                  /* marco negro como el resto de la página. */
+  border-radius: 10px;                     /* esquinas redondeadas. */
+  text-align: left;                        /* la sinopsis se lee alineada a la izquierda. */
+}
+
+.panel-trailer h2 {
+  margin: 0 0 15px;                        /* elimina espacio arriba y deja espacio debajo del título. */
+  color: var(--dorado);                    /* resalta la palabra TRÁILER con dorado. */
+  text-align: center;                      /* centra el título encima del video. */
+}
+
+.video-responsive {
+  width: 100%;                             /* usa todo el ancho de la columna derecha. */
+  aspect-ratio: 16 / 9;                    /* mantiene el formato horizontal típico de YouTube. */
+  overflow: hidden;                        /* nada se sale de las esquinas del marco. */
+  background: #000;                        /* fondo negro mientras carga YouTube. */
+  border: 4px solid #000;                  /* agrega un borde oscuro alrededor. */
+  border-radius: 8px;                      /* redondea las esquinas. */
+}
+
+.video-responsive iframe {
+  display: block;                          /* evita espacio sobrante debajo del video. */
+  width: 100%;                             /* ajusta el reproductor al contenedor. */
+  height: 100%;                            /* ajusta la altura al formato 16:9. */
+  border: 0;                               /* elimina el borde que puede traer el iframe. */
+}
+
+.enlace-youtube {
+  margin: 12px 0 0;                       /* separa el enlace del reproductor. */
+  font-size: 0.95rem;                      /* lo deja un poco más pequeño que el texto principal. */
+}
+
+.sinopsis {
+  margin-top: 20px;                       /* separa la sinopsis del enlace al tráiler. */
+}
+
+.sinopsis h3 {
+  color: var(--dorado);                    /* usa dorado para distinguir el subtítulo. */
+  margin: 0 0 8px;                         /* un poco de espacio antes del párrafo. */
+}
+
+.sinopsis p {
+  margin: 0;                               /* quita el margen extra del párrafo. */
+  line-height: 1.6;                       /* separa las líneas para facilitar la lectura. */
+}
+
+/* En tabletas angostas y celulares, el diseño cambia a una sola columna. */
+@media (max-width: 800px) {
+  .detalle-pelicula {
+    grid-template-columns: minmax(0, 1fr);/* una sola columna: portada arriba y video abajo. */
+    gap: 18px;                            /* separación vertical. */
+  }
+
+  .detalle-pelicula .ficha {
+    max-width: 420px;                      /* evita que el afiche sea demasiado grande en celular. */
+    margin: 0 auto;                        /* centra el recuadro del afiche. */
+  }
+
+  .panel-trailer {
+    width: 100%;                           /* el tráiler ocupa el ancho disponible de la pantalla. */
+  }
+}
+
+
+/* ===== CINEBIT: LOGIN COMPACTO SIN MOVER EL LOGO NI EL TÍTULO ===== */
+.cabecera-inicio {
+  display: block;                          /* El título ocupa toda la cabecera, sin dividirse en columnas. */
+  position: relative;                      /* Permite ubicar la cajita respecto de la cabecera. */
+  min-height: 248px;                       /* Deja altura para la cajita sin tapar el contenido siguiente. */
+  text-align: center;                      /* Conserva el logo, título y eslogan centrados. */
+}
+.marca-inicio {
+  width: 100%;                             /* La marca ya no comparte columna con el inicio de sesión. */
+  min-width: 0;                            /* Se adapta cuando el ancho de pantalla es pequeño. */
+}
+.cabecera-inicio .login {
+  position: absolute;                      /* Se coloca en una esquina sin empujar al título. */
+  top: 10px;                               /* Pequeña separación desde el borde superior. */
+  right: 10px;                             /* Se pega a la esquina superior derecha de la cabecera. */
+  width: 215px;                            /* Cajita mucho más angosta que la anterior. */
+  max-width: calc(100% - 20px);           /* Evita desbordarse en pantallas angostas. */
+  margin: 0;                               /* Anula el centrado original de .login. */
+  padding: 10px;                           /* Menos espacio interior para compactarla. */
+  border-width: 2px;                       /* Borde más delgado que el login anterior. */
+  text-align: center;                      /* Centra el título del formulario. */
+  z-index: 2;                              /* La cajita se mantiene por encima del fondo. */
+}
+.cabecera-inicio .login h2 {
+  font-size: .95rem;                       /* Título pequeño: «Inicia sesión». */
+  letter-spacing: .5px;                    /* Menos separación entre letras. */
+  margin: 0 0 7px;                         /* Reduce espacio debajo del título. */
+}
+.cabecera-inicio .login form {
+  display: flex;                           /* Organiza campos y botones de forma compacta. */
+  flex-wrap: wrap;                         /* Los controles pasan a otra línea si hace falta. */
+  gap: 6px;                                /* Separación pequeña entre controles. */
+}
+.cabecera-inicio .login input {
+  width: 100%;                             /* Cada entrada ocupa una línea completa. */
+  min-width: 0;                            /* Impide que el campo desborde su cajita. */
+  margin: 0;                               /* El espacio entre campos lo controla «gap». */
+  padding: 7px 8px;                        /* Campos menos altos y anchos por dentro. */
+  font-size: .8rem;                        /* Texto de los campos más compacto. */
+}
+.cabecera-inicio .login button {
+  flex: 1 1 auto;                          /* Los botones comparten una misma fila si caben. */
+  margin: 0;                               /* Evita márgenes adicionales. */
+  padding: 7px 6px;                        /* Botones pequeños pero accesibles. */
+  font-size: .78rem;                       /* Letras adecuadas al ancho de la caja. */
+}
+.cabecera-inicio .login p {
+  font-size: .76rem;                       /* Mensaje e invitado con letra más pequeña. */
+  margin: 6px 0 0;                         /* Poco espacio entre texto y controles. */
+}
+.cabecera-inicio .login #mensaje {
+  min-height: 0;                           /* No deja un hueco cuando no hay mensaje. */
+}
+.cabecera-inicio .login #mensaje:empty {
+  display: none;                           /* El mensaje vacío no utiliza espacio. */
+}
+/* En pantallas medianas, evita superponer la cajita con el título largo. */
+@media (max-width: 1550px) {
+  .cabecera-inicio {
+    min-height: 0;                         /* La altura vuelve a depender de su contenido. */
+  }
+  .cabecera-inicio .login {
+    position: static;                      /* Se ubica debajo del título para evitar cubrirlo. */
+    margin: 14px 0 0 auto;                 /* Sigue alineada a la derecha. */
+  }
+}
+/* En celular, el logo/título sigue centrado y el formulario sigue siendo pequeño. */
+@media (max-width: 600px) {
+  .cabecera-inicio .login {
+    width: min(215px, 100%);              /* Nunca supera el ancho disponible. */
+    margin-left: auto;                    /* Alinea el formulario a la derecha. */
+  }
+}
+
+/* ===== CINEBIT: FLECHA DE INICIO FIJA EN PÁGINAS INTERNAS ===== */
+body.pagina-interna {
+  padding-top: 60px;                          /* Reserva espacio arriba para que la flecha no tape los títulos. */
+}
+.volver-inicio-superior {
+  position: fixed;                            /* Permanece visible aunque el usuario baje a leer reseñas. */
+  top: 12px;                                  /* Distancia al borde superior. */
+  left: 52px;                                 /* Se ubica después de la tira de película izquierda. */
+  z-index: 50;                                /* Queda por encima del contenido al desplazarse. */
+  display: inline-flex;                       /* Alinea la flecha y la palabra Inicio. */
+  align-items: center;                        /* Centra la flecha con el texto verticalmente. */
+  gap: 8px;                                   /* Deja un espacio entre la flecha y el texto. */
+  padding: 9px 13px;                          /* Da tamaño de botón al enlace. */
+  border: 2px solid var(--dorado);           /* Borde dorado que combina con la web. */
+  border-radius: 8px;                         /* Bordes redondeados. */
+  background: var(--rojo-oscuro);             /* Fondo rojo oscuro, como tus fichas. */
+  color: var(--crema);                        /* Texto claro para que se lea bien. */
+  font-size: 0.9rem;                          /* Texto compacto. */
+  font-weight: bold;                          /* Destaca la navegación. */
+  text-decoration: none;                      /* Quita el subrayado de los enlaces. */
+  box-shadow: 0 3px 12px #0009;              /* Sombra que separa el botón del contenido. */
+}
+.volver-inicio-superior:hover,
+.volver-inicio-superior:focus-visible {
+  background: var(--dorado);                 /* Cambia el fondo al acercar el cursor o usar teclado. */
+  color: #000;                                /* Oscurece el texto para dar contraste. */
+}
+.volver-inicio-superior span {
+  font-size: 1.25rem;                         /* Hace la flecha un poco más grande que la palabra. */
+  line-height: 1;                             /* Evita que agrande demasiado la altura. */
+}
+@media (max-width: 600px) {
+  .volver-inicio-superior {
+    left: 30px;                               /* En celular deja atrás la tira de película más angosta. */
+    top: 9px;                                 /* Acerca el botón a la parte superior. */
+  }
+}
+
+/* ===== CARRUSEL SIN LA BARRA BLANCA (CONSERVA FLECHAS Y DESLIZAMIENTO) ===== */
+.carrusel {
+  scrollbar-width: none;                     /* Oculta la barra en Firefox. */
+  -ms-overflow-style: none;                  /* Compatibilidad con versiones antiguas de Edge. */
+}
+.carrusel::-webkit-scrollbar {
+  display: none;                             /* Oculta la barra en Chrome, Safari y Edge modernos. */
+}
+
+
+/* ===== FICHAS: PORTADA - TRÁILER GRANDE - RESEÑAS ===== */
+/* Estas reglas solo afectan las páginas que tienen .detalle-pelicula. */
+.detalle-pelicula {
+  display: grid; /* Organiza las tres tarjetas horizontalmente. */
+  grid-template-columns: minmax(220px, 310px) 640px minmax(220px, 310px);
+  /* La columna central mide 640 px; las laterales se adaptan a ella. */
+  justify-content: center; /* Centra todas las columnas en la página. */
+  align-items: stretch; /* Las tres tarjetas alcanzan la altura de la más alta. */
+  gap: 20px; /* Espacio entre las tarjetas. */
+  width: 100%; /* Utiliza el espacio disponible sin salirse de la pantalla. */
+  max-width: 1320px; /* Limita el conjunto para que no quede demasiado extendido. */
+  margin: 30px auto; /* Centra el conjunto y deja espacio vertical. */
+}
+
+/* Igualar el ancho de las tres tarjetas dentro de sus columnas. */
+.detalle-pelicula > .ficha,
+.detalle-pelicula > .panel-trailer,
+.detalle-pelicula > .resenas {
+  width: 100%; /* Ocupa el ancho completo de cada columna. */
+  max-width: none; /* Elimina los límites anteriores de ficha y reseñas. */
+  min-width: 0; /* Permite que el texto se acomode sin desbordarse. */
+  margin: 0; /* Evita que un margen aparte desalineé las tarjetas. */
+  align-self: stretch; /* Mantiene la misma altura visual en la fila. */
+}
+
+/* Portada: conserva su proporción y no se sale de su tarjeta. */
+.detalle-pelicula > .ficha img {
+  max-width: 100%; /* Permite reducir el afiche cuando haga falta. */
+  height: auto; /* No deforma la imagen. */
+}
+
+/* El tráiler mantiene el formato de pantalla ancha 16:9. */
+.detalle-pelicula .video-responsive {
+  width: 100%; /* Ocupa el panel central disponible. */
+  aspect-ratio: 16 / 9; /* Conserva la proporción del video. */
+}
+
+/* Botón para ir a la ficha de la película en IMDb. */
+.ver-ahora {
+  margin-top: 18px; /* Separa el enlace de la valoración de la comunidad. */
+  text-align: center; /* Centra el enlace dentro de la tarjeta de portada. */
+}
+.ver-ahora a {
+  display: inline-block; /* Permite aplicar padding al enlace. */
+  padding: 11px 18px; /* Forma visual de botón. */
+  border: 2px solid #000; /* Marco negro coherente con la estética CineBit. */
+  border-radius: 8px; /* Esquinas redondeadas. */
+  background: var(--rojo); /* Fondo rojo de tu paleta. */
+  color: var(--crema); /* Letra clara. */
+  font-weight: bold; /* Destaca el botón de consulta. */
+  text-decoration: none; /* Quita el subrayado habitual del enlace. */
+}
+.ver-ahora a:hover,
+.ver-ahora a:focus-visible {
+  background: var(--dorado); /* Al apuntarlo, el botón pasa a dorado. */
+  color: #000; /* Mejor contraste sobre el fondo dorado. */
+}
+
+/* Las reseñas largas se pueden leer sin alargar indefinidamente la página. */
+.detalle-pelicula .resenas #listaResenas {
+  max-height: 440px; /* Límite para el listado de reseñas. */
+  overflow-y: auto; /* Si hay muchas, el listado se desplaza verticalmente. */
+  overflow-wrap: anywhere; /* Evita que textos largos ensanchen la caja. */
+}
+
+/* Tablet: portada y tráiler arriba, reseñas abajo sin comprimir el video. */
+@media (max-width: 1300px) {
+  .detalle-pelicula {
+    grid-template-columns: minmax(220px, 310px) minmax(0, 640px);
+    /* El video llega hasta 640 px; se reduce solo cuando falta espacio. */
+  }
+  .detalle-pelicula > .resenas {
+    grid-column: 1 / -1; /* Reseñas ocupan el ancho de la fila inferior. */
+  }
+}
+
+/* Celulares: se apilan portada, tráiler y reseñas para leer cómodamente. */
+@media (max-width: 800px) {
+  .detalle-pelicula {
+    grid-template-columns: minmax(0, 1fr); /* Una sola columna. */
+    gap: 18px; /* Espacio entre tarjetas apiladas. */
+  }
+  .detalle-pelicula > .ficha {
+    max-width: 420px; /* Evita que el afiche ocupe toda una pantalla grande. */
+    margin: 0 auto; /* Centra la portada. */
+  }
+  .detalle-pelicula > .resenas {
+    grid-column: auto; /* Reseñas vuelven a su lugar en una columna. */
+  }
+}
+
+
+/* ===== CORRECCIÓN 1: SESIÓN EN LA ESQUINA SUPERIOR DERECHA DEL PANEL DEL TÍTULO ===== */
+.cabecera { position: relative; z-index: 20; } /* el panel rojo es la referencia de la cajita; z-index para que el desplegable quede sobre el resto */
+.cabecera .sesion-caja { position: absolute; top: 8px; right: 10px; margin: 0; } /* pegada a la esquina: no mueve ni el logo ni el título */
+.sesion-caja summary { list-style: none; cursor: pointer; padding: 5px 10px; background: var(--fondo); border: 2px solid var(--dorado); border-radius: 6px; font-size: 0.8rem; font-weight: bold; color: var(--crema); text-align: center; } /* botón pequeño siempre visible */
+.sesion-caja summary::-webkit-details-marker { display: none; } /* quita el triangulito por defecto en Chrome/Safari */
+.sesion-caja summary:hover, .sesion-caja[open] summary { background: var(--dorado); color: #000; } /* dorado al pasar el mouse o estar abierta */
+.sesion-panel { position: absolute; right: 0; top: calc(100% + 8px); width: 230px; max-width: 80vw; padding: 12px; background: var(--rojo-oscuro); border: 3px solid #000; border-radius: 10px; text-align: center; z-index: 30; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6); } /* panel que se despliega sobre la página sin empujar nada */
+.sesion-panel h3 { margin: 0 0 8px; font-family: "Graduate", Impact, serif; font-size: 0.95rem; text-transform: uppercase; color: #fff; } /* título pequeño del panel */
+.sesion-panel input { width: 100%; margin-bottom: 8px; padding: 7px 9px; font-size: 0.85rem; } /* campos compactos */
+.sesion-panel button { padding: 7px 10px; font-size: 0.85rem; margin: 2px; } /* botones compactos */
+.sesion-panel p { color: var(--crema); font-style: normal; font-size: 0.8rem; margin: 8px 0 0; } /* los textos del panel no heredan el estilo del eslogan */
+@media (max-width: 700px) { .cabecera.con-sesion { padding-top: 52px; } } /* solo en celular: deja una franja arriba para que el botón no tape el título */
+
+/* ===== CORRECCIÓN 2: RESEÑAS CON SUS ESTRELLAS (las apagadas en gris) ===== */
+.etiqueta-estrellas { margin: 0 0 4px; text-align: center; } /* "Tu calificación:" */
+.resenas .star-rating { margin-bottom: 8px; } /* espacio bajo las estrellas del formulario */
+.error-resena { min-height: 1.3em; margin: 0 0 8px; text-align: center; color: #ff8a8a; font-weight: bold; } /* aviso si faltan estrellas */
+.resena-cabecera { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; } /* autor a la izquierda, fecha a la derecha */
+.resena-fecha { color: #bbb; font-size: 0.85rem; } /* fecha en gris claro y pequeña */
+.resena-estrellas { display: block; margin-top: 4px; color: var(--dorado); font-size: 1.3rem; letter-spacing: 2px; } /* estrellas doradas bajo el autor */
+.resena-estrellas .apagadas { color: #555; } /* estrellas NO obtenidas, en gris: aquí se distingue 1 de 5 estrellas */
+.promedio { margin-top: 6px; } /* promedio en la ficha */
+.promedio .resena-estrellas { font-size: 1.8rem; text-align: center; } /* estrellas grandes del promedio */
+.promedio-texto { margin: 4px 0 0; font-size: 0.95rem; } /* "4.5 / 5 · 2 reseñas" */
+
+/* ===== CARRUSELES DE RANKING (2.º y 3.º) ===== */
+.carrusel-caja + h2 { margin-top: 45px; } /* separa cada carrusel del título siguiente */
+.tarjeta .nota-media { margin-top: 4px; color: var(--dorado); font-size: 0.85rem; } /* "★ 4.5 · 2 reseñas" bajo el título */
+.mensaje-carrusel { padding: 20px; background: var(--rojo-oscuro); border: 4px solid #000; border-radius: 10px; font-size: 0.95rem; } /* aviso cuando aún no hay datos para el ranking */
+
+
+/* ===== OVERLAY DE EDAD ===== */
+
+/* -- MENSAJE DE ADVERTENCIA POR RESTRICCIÓN DE EDAD -- */
+.advertencia-contenido {
+  background-color: #000; 
+  border-left: 4px solid var(--rojo);
+  padding: 10px;
+  margin: 12px 0;
+  border-radius: 4px;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+/* -- BLOQUEO VISUAL DE LAS RESEÑAS (SOLO VISUAL, SIGUE EXISTIENDO) -- */
+.reseñas-bloqueadas { 
+  filter: blur(8px); /* Aplica el filtro de borroso / desenfoque al elemento */
+  user-select: none; /* Impide que el usuario pueda seleccionar las reseñas */
+  pointer-events: none; /* En caso de que dentro de las reseñas exista algún botón por ejemplo (en este caso si), el usuario no pueda interactuar con ese elemento */
+}
+
+/* -- CAPA SOBRE EL CONTENIDO OCULTO -- */
+.overlay-ojo {
+  position: absolute; /* Permite poner el elemento en una ubicación dentro de su contenedor respectivo */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column; /* Organiza los elementos verticalmente uno debajo del otro */
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  border-radius: 10px;
+  z-index: 10;
+  padding: 15px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* -- CAPA QUE OCULTA LA CAPA XD ANTERIOR -- */
+.overlay-ojo.oculto { /* Aparecen dos clases sin espacio entre ellas, la instrucción se va a aplicar a un mismo elemento que tenga ambas clases */
+  /* Permite mostrar o ocultar la capa de restricción */
+  display: none !important;
+}
+
+/* -- DISEÑO DEL ÍCONO EN LA CAPA DE RESTRICCIÓN -- */
+.icono-ojo {
+  font-size: 2.2rem;
+  margin-bottom: 6px;
+}
+
+/* -- DISEÑO DEL BOTÓN PARA REVELAR EL CONTENIDO OCULTO -- */
+.btn-revelar {
+  background-color: var(--rojo);
+  color: var(--crema);
+  border: 2px solid var(--dorado);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.btn-revelar:hover {
+  background-color: var(--dorado); /* Aplica el diseño de cuando el cursor está sobre el botón */
+  color: #000;
+}
+
+.seccion-equipo{ /* Añade espacio entre la parte de "¿Quiénes somos?" con lo demás en about.html */
+  margin-top: 80px;
+  margin-bottom: 80px;
+}
+
+/* ==========================================
+   SECCIONES Y TARJETAS DEL CATÁLOGO POR GÉNERO
+   ========================================== */
+
+.bloque-genero {
+  margin-top: 40px;
+  margin-bottom: 50px;
+}
+
+.titulo-genero {
+  font-size: 24px;
+  color: var(--dorado, #ffc700);
+  border-bottom: 2px solid var(--rojo, #7a0e0e);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+/* Grilla fluida por cada bloque de género */
+.grid-genero {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+/* Diseño de Tarjeta Película estilo Streaming */
+.tarjeta-pelicula {
+  background-color: #1a1a1a;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #333333;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.tarjeta-pelicula a {
+  text-decoration: none;
+  color: #ffffff;
+  display: block;
+}
+
+.tarjeta-pelicula:hover {
+  transform: translateY(-6px);
+  border-color: var(--dorado, #ffc700);
+}
+
+.caja-poster {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  background-color: #0d0d0d;
+}
+
+.caja-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Badges sobre la tarjeta */
+.badget-genero, .badge-18 {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  border-radius: 4px;
+}
+
+.badget-genero {
+  background-color: rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+}
+
+.badge-18 {
+  background-color: var(--rojo, #7a0e0e);
+  color: #ffffff;
+}
+
+.info-pelicula {
+  padding: 12px;
+}
+
+.info-pelicula h3 {
+  font-size: 16px;
+  margin: 0 0 5px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.info-pelicula .anio {
+  font-size: 13px;
+  color: #aaaaaa;
+}
+/* =========================================
+   CINEBIT - PÁGINA SOBRE NOSOTROS
+   ========================================= */
+
+/* Contenedor principal */
+.sobre-cinebit {
+  max-width: 1050px;
+  margin: 40px auto;
+  padding: 0 15px;
+}
+
+/* ===== PRESENTACIÓN ===== */
+
+.sobre-presentacion {
+  background: var(--rojo-oscuro);
+  border: 4px solid #000;
+  border-radius: 10px;
+  padding: 35px 40px;
+  margin-bottom: 45px;
+  text-align: center;
+}
+
+.sobre-presentacion h1 {
+  font-family: "Graduate", Impact, serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  letter-spacing: 3px;
+  color: #fff;
+  text-shadow: 3px 3px 0 #000;
+  margin: 0 0 20px;
+}
+
+.sobre-eslogan {
+  color: var(--dorado);
+  font-style: italic;
+  font-size: 1.15rem;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.sobre-presentacion p {
+  line-height: 1.8;
+}
+
+.sobre-presentacion p:last-child {
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+/* ===== FUNCIONALIDADES ===== */
+
+.sobre-funciones {
+  margin-bottom: 45px;
+}
+
+.sobre-funciones h2 {
+  color: var(--crema);
+  margin-bottom: 25px;
+  font-size: 1.5rem;
+}
+
+/* Cuadrícula de tarjetas */
+.funciones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Tarjetas individuales */
+.funcion-tarjeta {
+  background: var(--rojo-oscuro);
+  border: 4px solid #000;
+  border-radius: 10px;
+  padding: 28px 20px;
+  text-align: center;
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+/* Animación al pasar el mouse */
+.funcion-tarjeta:hover {
+  transform: translateY(-5px);
+  border-color: var(--dorado);
+}
+
+/* Iconos */
+.funcion-icono {
+  display: block;
+  font-size: 2.5rem;
+  margin-bottom: 15px;
+}
+
+/* Títulos de tarjetas */
+.funcion-tarjeta h3 {
+  color: var(--dorado);
+  font-size: 1.15rem;
+  margin: 0 0 12px;
+}
+
+/* Descripciones */
+.funcion-tarjeta p {
+  color: var(--crema);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ===== QUIÉNES SOMOS ===== */
+
+.sobre-equipo {
+  background: var(--rojo-oscuro);
+  border: 4px solid #000;
+  border-radius: 10px;
+  padding: 35px 30px;
+  margin-bottom: 30px;
+}
+
+.sobre-equipo h2 {
+  color: #fff;
+  margin: 0 0 25px;
+}
+
+.equipo-descripcion {
+  max-width: 780px;
+  margin: 0 auto 15px;
+  line-height: 1.8;
+  color: var(--crema);
+}
+
+/* Destacar palabras importantes */
+.equipo-descripcion strong {
+  color: var(--dorado);
+}
+
+/* Título de integrantes */
+.sobre-equipo h3 {
+  color: var(--dorado);
+  font-family: "Graduate", Impact, serif;
+  letter-spacing: 2px;
+  margin: 35px 0 25px;
+  padding-top: 25px;
+  border-top: 2px solid var(--rojo);
+}
+
+/* Distribución de integrantes */
+.integrantes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+/* Tarjeta de cada integrante */
+.integrante {
+  background: var(--fondo);
+  border: 2px solid var(--rojo);
+  border-radius: 8px;
+  padding: 20px 12px;
+  transition: border-color 0.3s;
+}
+
+.integrante:hover {
+  border-color: var(--dorado);
+}
+
+.integrante h4 {
+  color: var(--crema);
+  font-size: 1rem;
+  margin: 0 0 10px;
+}
+
+.integrante p {
+  color: var(--dorado);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* ===== BOTÓN VOLVER ===== */
+
+.sobre-volver {
+  display: inline-block;
+  background: var(--rojo);
+  color: var(--crema);
+  text-decoration: none;
+  font-weight: bold;
+  padding: 12px 24px;
+  border: 2px solid #000;
+  border-radius: 8px;
+  transition: background 0.3s, color 0.3s;
+}
+
+.sobre-volver:hover {
+  background: var(--dorado);
+  color: #000;
+}
+
+/* ===== RESPONSIVE ===== */
+
+/* Tablets */
+@media (max-width: 800px) {
+  .integrantes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sobre-presentacion,
+  .sobre-equipo {
+    padding: 25px 20px;
+  }
+}
+
+/* Celulares */
+@media (max-width: 600px) {
+  .sobre-cinebit {
+    margin: 25px auto;
+    padding: 0 5px;
+  }
+
+  .funciones-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .funcion-tarjeta {
+    padding: 22px 15px;
+  }
+
+  .sobre-presentacion h1 {
+    font-size: 1.7rem;
+  }
+
+  .sobre-funciones h2,
+  .sobre-equipo h2 {
+    font-size: 1.2rem;
+  }
+}
+/* ===== AVATARES DEL EQUIPO CINEBIT ===== */
+
+.avatar-equipo {
+  display: block;
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid var(--dorado);
+  background: var(--fondo);
+  margin: 15px auto;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+/* Efecto al pasar el mouse */
+.avatar-equipo:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 18px rgba(255, 199, 0, 0.45);
+}
+
+/* Centrar el contenido de cada tarjeta */
+.integrante {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+}
+
+/* Nombre encima del avatar */
+.integrante h4 {
+  min-height: 2.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Adaptación a celulares */
+@media (max-width: 600px) {
+  .avatar-equipo {
+    width: 130px;
+    height: 130px;
+  }
+}
+/* ===== INSIGNIAS DE EDAD EN CARRUSELES DEL CATÁLOGO ===== */
+.tarjeta-catalogo {
+  position: relative;
+}
+
+.badge-edad {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  font-weight: bold;
+  border-radius: 5px;
+  border: 2px solid #000;
+  z-index: 5;
+}
+
+.badge-18 {
+  background-color: var(--rojo);
+  color: #fff;
+}
+
+.badge-14 {
+  background-color: var(--dorado);
+  color: #000;
+}
+
+.badge-te {
+  background-color: #1f7a38;
+  color: #fff;
+}
+
+/* ===== BOTÓN AÑADIR A FAVORITOS ===== */
+.btn-favorito {
+  background: transparent;
+  border: 1px solid var(--dorado, #d4af37);
+  color: var(--dorado, #d4af37);
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: bold;
+  margin-bottom: 10px;
+  transition: all 0.2s ease;
+}
+
+.btn-favorito:hover:not(:disabled) {
+  background: rgba(212, 175, 55, 0.15);
+}
+
+.btn-favorito.activo {
+  background: var(--dorado, #d4af37);
+  color: #111;
+}
+
+.btn-favorito:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ================= PÁGINA DE PERFIL DE USUARIO ================= */
+.contenedor-perfil {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.perfil {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.perfil-nombre {
+  color: var(--dorado, #d4af37);
+  margin-top: 10px;
+}
+
+.perfil-info {
+  opacity: 0.85;
+  font-size: 0.95rem;
+}
+
+.seccion-perfil {
+  margin-bottom: 40px;
+}
+
+.titulo-seccion-perfil {
+  border-bottom: 1px solid var(--dorado, #d4af37);
+  padding-bottom: 8px;
+}
+
+.enlace-dorado {
+  color: var(--dorado, #d4af37);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.enlace-dorado:hover {
+  text-decoration: underline;
+}
+
+.mensaje-vacio-perfil {
+  opacity: 0.8;
+}
+
+/* Grid de favoritos en el perfil con estética de catálogo */
+.grid-favoritos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: flex-start;
+  margin-top: 16px;
+}
+
+.tarjeta-perfil-item {
+  width: 200px;
+  display: flex;
+  background: #4a0808;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.tarjeta-perfil-item .btn-quitar-favorito {
+  margin: 8px 10px 12px;
+  background: transparent;
+  border: 1px solid #d4af37;
+  color: #d4af37;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.tarjeta-perfil-item .btn-quitar-favorito:hover {
+  background: #ff5252;
+  color: #fff;
+}
+
+/* Lista y tarjetas de reseñas en el perfil */
+.lista-resenas-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.tarjeta-resena-perfil {
+  background: #4a0808;
+  border-left: 3px solid var(--dorado, #d4af37);
+  padding: 12px 16px;
+  border-radius: 6px;
+}
+
+.cabecera-resena-perfil {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.meta-resena-perfil {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.texto-resena-perfil {
+  margin: 0;
+  line-height: 1.4;
+}

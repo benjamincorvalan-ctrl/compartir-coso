@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo Completo - CineBit</title>
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    .oculto { 
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Flecha superior -->
+  <a class="volver-inicio-superior" href="index.html" aria-label="Volver al inicio">
+    <span aria-hidden="true">←</span> Inicio
+  </a>
+
+  <!-- Encabezado -->
+  <header class="cabecera">
+    <h1>Catálogo de Películas</h1>
+    <p>Explora por género o busca tu película favorita</p>
+  </header>
+
+  <!-- Barra de búsqueda y filtro por género -->
+  <nav class="barra">
+    <input type="search" id="inputBusqueda" placeholder="Buscar película...">
+
+    <select id="selectGenero"> <!-- Se crea una lista desplegable -->
+      <option value="todos">Todos los géneros</option> <!-- value establece el valor interno que se utilizará para identificar la opción seleccionada -->
+      <option value="accion">Acción</option>
+      <option value="animacion">Animación</option>
+      <option value="aventura">Aventura</option>
+      <option value="cienciaficcion">Ciencia ficción</option>
+      <option value="comedia">Comedia</option>
+      <option value="drama">Drama</option>
+      <option value="fantasia">Fantasía</option>
+      <option value="musical">Musical</option>
+      <option value="romance">Romance</option>
+      <option value="suspenso">Suspenso</option>
+      <option value="terror">Terror</option>
+    </select>
+  </nav>
+
+  <!-- Contenedor del catálogo -->
+  <main class="contenedor-principal">
+    <div id="catalogoCarruseles"></div> <!-- Contenedor vacío que JS usa para insertar automáticamente los carruseles de películas -->
+    <p id="mensajeVacio" class="mensaje-carrusel" hidden>No se encontraron películas con esos filtros.</p> <!-- Contiene un mensaje que se muestra cuando no existen películas con los filtros seleccionados -->
+  </main>
+
+  <footer class="pie-pagina">
+    <a href="about.html">Más información sobre la página</a>
+    <p>&copy; 2026 CineBit — Películas Épicas</p>
+  </footer>
+
+  <script src="peliculas.js"></script> <!-- Contiene el arreglo PELICULAS, donde se almacena la información de las películas -->
+  <script src="catalogo.js"></script> <!-- Utiliza esa información para la construcción de los carruseles, mostrar las películas y la gestión de filtros y búsqueda -->
+</body>
+</html>
