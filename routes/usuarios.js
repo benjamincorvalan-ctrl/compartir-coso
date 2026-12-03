@@ -20,15 +20,20 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({ error: 'Completa todos los campos.' });
     }
 
-    const usuarioLimpio = usuario.trim();
+    const usuarioLimpio = usuario.trim().toLowerCase();
     const correoLimpio = correo.trim().toLowerCase();
+    if (/\s/.test(usuario) || /\s/.test(clave)) {
+      return res.status(400).json({
+        error: 'El usuario y la contraseña no pueden contener espacios.'
+      });
+    }
 
     if (usuarioLimpio.length < 6 || usuarioLimpio.length > 20) {
       return res.status(400).json({ error: 'El usuario debe tener entre 6 y 20 caracteres.' });
     }
 
-    if (clave.length < 6 || clave.length > 128) {
-      return res.status(400).json({ error: 'La contraseña debe tener entre 6 y 128 caracteres.' });
+    if (clave.length < 6 || clave.length > 20) {
+      return res.status(400).json({ error: 'La contraseña debe tener entre 6 y 20 caracteres.' });
     }
 
     // Comprueba el formato, no que el buzón realmente exista.
@@ -49,6 +54,25 @@ router.post('/', async (req, res, next) => {
       fechaNac > hoy
     ) {
       return res.status(400).json({ error: 'La fecha de nacimiento no es válida.' });
+    }
+
+
+    const [anioActual, mesActual, diaActual] = hoy.split('-').map(Number);
+    const [anioNac, mesNac, diaNac] = fechaNac.split('-').map(Number);
+
+    let edad = anioActual - anioNac;
+
+    if (
+      mesActual < mesNac ||
+      (mesActual === mesNac && diaActual < diaNac)
+    ) {
+      edad--;
+    }
+
+    if (edad < 5 || edad > 100) {
+      return res.status(400).json({
+        error: 'La edad debe estar entre 5 y 100 años.'
+      });
     }
 
     const passwordHash = await hashPassword(clave);

@@ -25,6 +25,12 @@ const esquemaUsuario = new mongoose.Schema(
     fechaNacimiento: {
       type: Date,
       required: true
+    },
+    rol: {
+      type: String,
+      enum: ['usuario', 'admin'],
+      default: 'usuario',
+      required: true
     }
   },
   {
