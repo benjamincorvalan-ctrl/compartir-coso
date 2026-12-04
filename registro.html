@@ -17,16 +17,13 @@
 
       <form id="formRegistro" style="display: flex; flex-direction: column; gap: 10px;"> <!-- Formulario para que el usuario se registre-->
         <label>Nombre de usuario:</label>  <!-- Etiqueta descriptiva -->
-        <input id="usuario" name="usuario" type="text" minlength="6" maxlength="20" required> <!-- Campo para el nombre de usuario, el "required" indica que este debe de ser obligatorio-->
-
-        <label>Correo electrónico:</label>
-        <input id="correo" name="correo" type="email" required>
+        <input id="usuario" type="text" required> <!-- Campo para el nombre de usuario, el "required" indica que este debe de ser obligatorio-->
 
         <label>Contraseña:</label> <!-- Etiqueta descriptiva -->
-        <input id="clave" name="clave" type="password" minlength="6" maxlength="128" required> <!-- Contraseña, al igual que el de usuario, es oblñigatorio-->
+        <input id="clave" type="password" required> <!-- Contraseña, al igual que el de usuario, es oblñigatorio-->
 
         <label>Fecha de nacimiento:</label> <!-- Etiqueta descriptiva -->
-        <input id="fechaNac" name="fechaNac" type="date" style="font-family: inherit;" required> <!-- Agrega la fecha de nacimiento para posteriormente aplicar filtros de edad. Es obligatoria -->
+        <input id="fechaNac" type="date" style="font-family: inherit;" required> <!-- Agrega la fecha de nacimiento para posteriormente aplicar filtros de edad. Es obligatoria -->
 
         <p id="mensaje" style="color: var(--dorado); text-align: center; font-weight: bold;"></p> <!-- Párrafo vacío momentaneamente que se utilizará para mostrar menajes al usuario ("Cuenta creada", "cuenta existente", etc)-->
 
@@ -40,93 +37,68 @@
     const formRegistro = document.getElementById("formRegistro"); // Busca el archivo HTML a través de un identifiacdor y lo guarda en una variable
     const msg = document.getElementById("mensaje");  // Permite mostrar mensajes ya sean de error o exíto
     const inputUsuario = document.getElementById("usuario");
+    const inputClave = document.getElementById("clave");
+    const inputFecha = document.getElementById("fechaNac");
 
     function reemplazarEspacios(e){
       e.target.value = e.target.value.replace(/\s+/g, "_"); // Detecta los espacios en blanco y los reemplaza por la barrita baja
     }
     if(inputUsuario) inputUsuario.addEventListener("input", reemplazarEspacios);
+    if (inputClave) inputClave.addEventListener("input", reemplazarEspacios); 
 
-    if (formRegistro) {
-  formRegistro.onsubmit = async (e) => {
-    e.preventDefault();
+    if (formRegistro){ // Comprueba que existe el formulario de registro
+      formRegistro.onsubmit = (e) => { // Define la acción que se ejecutará al enviar el formulario después de presionar el boón de registro
+        e.preventDefault(); // Evita que la pagina se recargue
 
-    const u = formRegistro.elements.namedItem("usuario").value.trim();
-    const c = formRegistro.elements.namedItem("clave").value; // No modificar ni recortar la contraseña
-    const f = formRegistro.elements.namedItem("fechaNac").value;
-    const correoInput = formRegistro.elements.namedItem("correo");
-    const correo = correoInput ? correoInput.value.trim().toLowerCase() : "";
+        // DATOS DEL USUARIO
+        const u = formRegistro.usuario.value.trim();  // Obtiene el nombre de usuario. Elimina los espacios en blanco al principio y final del texto escrito por el usuario
+        const c = formRegistro.clave.value; // Obtiene la contraseña guardada por el usuario, se conservan los espacios en blanco -> Cambiar a futuro(?)
+        const f = formRegistro.fechaNac.value; // Formato YYYY-MM-DD (año - mes - día)
 
-    if (!u || !correo || !c || !f) {
-      if (msg) msg.textContent = "Completa todos los campos";
-      return;
-    }
-
-    if (u.length < 6 || u.length > 20) {
-      if (msg) msg.textContent = "El nombre de usuario debe tener entre 6 y 20 caracteres.";
-      return;
-    }
-
-    if (c.length < 12 || c.length > 128) {
-      if (msg) msg.textContent = "La contraseña debe tener entre 12 y 128 caracteres.";
-      return;
-    }
-
-    const validacionFecha = validarFechaNacimiento(f);
-    if (!validacionFecha.valida) {
-      if (msg) msg.textContent = validacionFecha.mensaje;
-      return;
-    }
-
-    if (msg) msg.textContent = "Registrando…";
-
-    try {
-      const respuesta = await fetch("http://localhost:3000/api/usuarios", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          usuario: u,
-          correo,
-          clave: c,
-          fechaNac: f
-        })
-      });
-
-      const resultado = await respuesta.json().catch(() => ({}));
-
-
-      if (!respuesta.ok) {
-        if (msg) {
-          msg.style.color = "#f44336";
-          msg.textContent =
-            resultado.mensaje ||
-            resultado.message ||
-            resultado.error ||
-            "No se pudo completar el registro.";
+        if (!u || !c || !f){ // Verifica que todos los campos requeridos estén rellenados
+          if (msg) msg.textContent = "Completa todos los campos"; // En caso de que no lo estén, se muestra el mensaje
+          return;
         }
-        return;
-      }
+        if(u.length < 6 || u.length > 20){ // Valida la longitud mínima y máxima de usuario 
+          msg.textContent = "El nombre de usuario debe de tener entre 6 y 20 caracteres."
+          return;
+        }
+        if(c.length < 6 || c.length > 20){ // Valida la longitud mínima y máxima de la connstraseña
+          msg.textContent = "La contraseña debe de tener entre 6 y 20 caracteres."
+          return;
+        }
 
-      // No guardes la contraseña ni marques una sesión aquí:
-      // el registro no necesariamente inicia sesión.
-      if (msg) {
-        msg.style.color = "#4caf50";
+        const validacionFecha = validarFechaNacimiento(f); // Validación de la fecha de nacimiento coherente
+        if (!validacionFecha.valida) {
+            msg.textContent = validacionFecha.mensaje;
+          return;
+        }
 
-        msg.textContent = "¡Cuenta creada! Redirigiendo...";
-      }
+        const usuarios = JSON.parse(localStorage.getItem("usuarios") || "{}"); // Recupera lña lista de usuarios almacenada en el navegador
+        if (usuarios[u]){ // // Verifica si el nombre del usuario ya se registró anteriormente
+          if (msg) msg.textContent = "El usuario ya existe"; // Mensaje de error en caso de que el nombre del usuario sea existente
+          return;
+        }
+        // Guarda al usuario en localStorage
+        usuarios[u] = { clave: c, fechaNacimiento: f }; // Agrega los datos del usuario
+        localStorage.setItem("usuarios", JSON.stringify(usuarios)); // Guarda el objeto en el mavegador. Utiliza JSON ya que localStorage almacena valores como texto
 
-      localStorage.setItem("fechaNacimiento", f);
-      
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 1000);
-    } catch {
-      if (msg) {
-        msg.style.color = "#f44336";
-        msg.textContent = "No se pudo conectar con el servidor.";
-      }
+        // Iniciar sesión con la fecha registrada
+        localStorage.setItem("sesion", u); // Guarda la sesión creada
+        localStorage.setItem("userBirthdate", f); // Guarda la fecha de nacimiento, permite que otras funciones usen la fecha 
+
+        // Estilo del mensaje para cuando se cree una cuenta con éxito
+        if (msg){
+          msg.style.color = "#4caf50";
+          msg.textContent = "¡Cuenta creada! Redirigiendo...";
+        }
+
+        //  Volver a la página de inicio. Se ejecuta una acción después de un tiempo determinado 
+        setTimeout(() => { // Ejecuta la acción después del tiempo
+          window.location.href = "index.html"; //Indica que debe de volver a la página de inicio después de ese tiempo
+        }, 1000); // El tiempo de espera en milisegundos, osea 1 segundo espera para volver a la página de inicio después de registrar una cuenta con éxito
+      };
     }
-  };
-}
   </script>
 </body>
 </html>

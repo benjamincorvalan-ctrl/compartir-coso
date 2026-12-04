@@ -249,106 +249,51 @@
     if (candidatas.length) window.location.href = enlace(candidatas[Math.floor(Math.random()*candidatas.length)]);
   });
 
-// Inicio de sesión conectado al backend.
-
-const form = $('formLogin');
-const msg = $('mensaje');
-
-function mostrarSesion() {
-  const actual = localStorage.getItem('sesion');
-
-  form.hidden = !!actual;
-  $('perfil').hidden = !actual;
-  $('botonRincon').hidden = !actual;
-  $('salir').hidden = !actual;
-  $('invitado').hidden = !!actual;
-
-  $('titulo-login').textContent = actual
-    ? 'Hola, ' + actual
-    : 'Inicia sesión';
-
-  $('resumenSesion').textContent =
-    (actual || 'Iniciar sesión') + ' ▾';
-}
-
-form.onsubmit = async e => {
-  e.preventDefault();
-
-  const u = $('usuario').value.trim();
-  const c = $('clave').value;
-
-  msg.textContent = 'Comprobando datos...';
-
-  try {
-    const respuesta = await fetch(
-      'http://localhost:3000/api/login',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          usuario: u,
-          clave: c
-        })
-      }
-    );
-
-    const datos = await respuesta.json();
-
-    if (!respuesta.ok) {
-      msg.textContent =
-        datos.error || 'Usuario o contraseña incorrectos.';
-      return;
-    }
-
-    localStorage.setItem('sesion', datos.usuario.usuario);
-
-    // No guardamos la contraseña ni su hash en localStorage.
-    localStorage.removeItem('contraseña');
-    localStorage.removeItem('userBirthdate');
-
-    msg.textContent = '';
-
-    mostrarSesion();
-    $('sesionCaja').open = false;
-    actualizarInicio();
-
-  } catch (error) {
-    console.error('Error al iniciar sesión:', error);
-    msg.textContent = 'No se pudo conectar con el servidor.';
+  // Inicio de sesión original.
+  const form = $('formLogin');
+  const msg = $('mensaje');
+  function mostrarSesion() {
+    const actual = localStorage.getItem('sesion');
+    form.hidden = !!actual;
+    $('perfil').hidden = !actual;
+    $('botonRincon').hidden = !actual;
+    $('salir').hidden = !actual;
+    $('invitado').hidden = actual;
+    $('titulo-login').textContent = actual ? 'Hola, ' + actual : 'Inicia sesión';
+    $('resumenSesion').textContent = (actual || 'Iniciar sesión') + ' ▾';
   }
-};
+  form.onsubmit = e => {
+    e.preventDefault();
+    const u = $('usuario').value.trim();
+    const c = $('clave').value;
+    const usuarios = leer('usuarios');
+    const usuario = Object.prototype.hasOwnProperty.call(usuarios,u) ? usuarios[u] : null;
+    const claveValida = usuario && (typeof usuario === 'object' ? usuario.clave === c : usuario === c);
+    if (claveValida) {
+      localStorage.setItem('sesion',u);
+      localStorage.setItem('userBirthdate',typeof usuario === 'object' ? usuario.fechaNacimiento || '' : '');
+      msg.textContent = '';
+      localStorage.setItem('contraseña', c);
+      mostrarSesion(); $('sesionCaja').open = false; actualizarInicio();
+    } else msg.textContent = 'Usuario o contraseña incorrectos';
+  };
+  $('salir').onclick = () => {
+    localStorage.removeItem('sesion'); localStorage.removeItem('userBirthdate');
+    mostrarSesion(); actualizarInicio();
+  };
+  $('invitado').onclick = () => { window.location.href = "user.html"; };
+  $('perfil').onclick = () => {
+  const usuarioActual = localStorage.getItem('sesion');
 
-$('salir').onclick = () => {
-  localStorage.removeItem('sesion');
-  localStorage.removeItem('userBirthdate');
-  localStorage.removeItem('contraseña');
-
+  if (usuarioActual === 'Administrador') {
+    window.location.href = 'admin.html';
+  } else {
+    window.location.href = 'user.html';
+  }
+  };
   mostrarSesion();
   actualizarInicio();
-};
-
-$('invitado').onclick = () => {
-  window.location.href = 'user.html';
-};
-
-$('perfil').onclick = () => {
-  window.location.href = 'user.html';
-};
-
-mostrarSesion();
-actualizarInicio();
-
-// Actualización al regresar desde una ficha
-// o si cambian datos en otra pestaña.
-window.addEventListener('pageshow', () => {
-  mostrarSesion();
-  actualizarInicio();
-});
-
-window.addEventListener('storage', () => {
-  mostrarSesion();
-  actualizarInicio();
-});
+  // Actualización al regresar desde una ficha o si cambian datos en otra pestaña.
+  window.addEventListener('pageshow', () => { mostrarSesion(); actualizarInicio(); });
+  window.addEventListener('storage', () => { mostrarSesion(); actualizarInicio(); });
 })();

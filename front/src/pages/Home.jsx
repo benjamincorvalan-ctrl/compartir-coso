@@ -148,7 +148,7 @@ function CarruselPeliculas({ titulo, subtitulo, idTitulo, peliculas, mensajeVaci
   );
 }
 
-export default function Home({ usuarioActivo, onLogin, onLogout }) {
+export default function Home({ usuarioActivo, rolActivo, onLogin, onLogout }) {
   const [peliculas, setPeliculas] = useState([]);
   const [todasResenas, setTodasResenas] = useState([]);
   const [limiteResenas, setLimiteResenas] = useState(7);
@@ -294,6 +294,11 @@ export default function Home({ usuarioActivo, onLogin, onLogout }) {
         {usuarioActivo && (
           <Link to="/perfil" className="boton-rincon">
             <span aria-hidden="true">★</span> Mi rincón cinéfilo <span aria-hidden="true">›</span>
+          </Link>
+        )}
+        {rolActivo === "admin" && (
+          <Link to="/admin" className="boton-rincon">
+            <span aria-hidden="true">⚙</span> Administración <span aria-hidden="true">›</span>
           </Link>
         )}
       </nav>

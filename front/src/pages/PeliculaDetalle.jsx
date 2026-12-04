@@ -7,7 +7,9 @@ import {
   editarResena,
   eliminarResena,
   obtenerPerfil,
-  alternarFavorito
+  alternarFavorito,
+  obtenerMisListas,
+  agregarPeliculaLista
 } from "../api/client";
 import { Cargando, MensajeError, EstadoVacio } from "../components/EstadoUI";
 
@@ -70,8 +72,8 @@ function SelectorEstrellas({ nombre, valor, onChange }) {
 
 export default function PeliculaDetalle({ usuarioActivo }) {
   const { id } = useParams();
-  const location = useLocation();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const origen = location.state?.from || (window.history.length > 1 ? "historial" : "/catalogo");
   const textoVolver =
@@ -86,6 +88,11 @@ export default function PeliculaDetalle({ usuarioActivo }) {
   const [pelicula, setPelicula] = useState(null);
   const [resenas, setResenas] = useState([]);
   const [esFavorita, setEsFavorita] = useState(false);
+  const [misListas, setMisListas] = useState([]);
+  const [listaSeleccionada, setListaSeleccionada] = useState("");
+  const [mensajeLista, setMensajeLista] = useState("");
+  const [errorLista, setErrorLista] = useState("");
+  const [guardandoLista, setGuardandoLista] = useState(false);
   const [fechaNacimiento, setFechaNacimiento] = useState("");
   const [resenasDesbloqueadas, setResenasDesbloqueadas] = useState(false);
   const [cargando, setCargando] = useState(true);
@@ -131,8 +138,55 @@ export default function PeliculaDetalle({ usuarioActivo }) {
     }
   };
 
+  const cargarMisListas = async () => {
+  if (!usuarioActivo) {
+    setMisListas([]);
+    return;
+  }
+
+  try {
+    const listas = await obtenerMisListas();
+    setMisListas(listas);
+  } catch (err) {
+    setErrorLista(err.message);
+  }
+};
+
+  const manejarAgregarALista = async () => {
+  if (!listaSeleccionada) {
+    setErrorLista("Primero debes seleccionar una lista.");
+    return;
+  }
+
+  const lista = misListas.find(
+    (l) => l._id === listaSeleccionada
+  );
+
+  if (lista?.peliculas.some((p) => p.id === id)) {
+    setMensajeLista("Esta película ya está en esa lista.");
+    setErrorLista("");
+    return;
+  }
+
+  try {
+    setGuardandoLista(true);
+    setMensajeLista("");
+    setErrorLista("");
+
+    await agregarPeliculaLista(listaSeleccionada, id);
+
+    setMensajeLista("¡Película añadida correctamente!");
+    await cargarMisListas();
+  } catch (err) {
+    setErrorLista(err.message);
+  } finally {
+    setGuardandoLista(false);
+  }
+};
+
   useEffect(() => {
     cargarDatos();
+    cargarMisListas();
   }, [id, usuarioActivo]);
 
   const manejarFavorito = async () => {
@@ -273,6 +327,49 @@ export default function PeliculaDetalle({ usuarioActivo }) {
               </a>
             )}
           </div>
+          {usuarioActivo && (
+            <div style={{ marginTop: "16px" }}>
+              <h3>Añadir a una lista</h3>
+
+              {misListas.length === 0 ? (
+              <p>Todavía no tienes listas. Puedes crear una desde tu perfil.</p>
+              ) : (
+            <>
+              <select
+                value={listaSeleccionada}
+                onChange={(e) => {
+                setListaSeleccionada(e.target.value);
+                setMensajeLista("");
+                setErrorLista("");
+                }}
+                style={{ margin: "4px", padding: "8px" }}
+              >
+              <option value="">Selecciona una lista</option>
+                {misListas.map((lista) => (
+                  <option key={lista._id} value={lista._id}>
+                    {lista.nombre}
+                  </option>
+                ))}
+                </select>
+              <button
+                type="button"
+                className="btn-revelar"
+                onClick={manejarAgregarALista}
+                disabled={guardandoLista || !listaSeleccionada}
+                style={{ margin: "4px" }}
+              >
+              {guardandoLista ? "Guardando..." : "Añadir película"}
+              </button>
+              </>
+              )}
+              {mensajeLista && (
+                <p role="status">{mensajeLista}</p>
+              )}
+              {errorLista && (
+              <p role="alert">{errorLista}</p>
+              )}
+            </div>
+          )}
         </section>
 
         {/* Columna 2: Tráiler y Sinopsis (siempre visibles sin importar la edad) */}

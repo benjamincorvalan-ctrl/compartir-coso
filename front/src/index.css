@@ -1296,3 +1296,114 @@ body.pagina-interna {
 @media (max-width: 600px) {
   .pagina-inicio .boton-rincon { width: 100%; }
 }
+
+/* Tarjetas de listas en el perfil */
+.tarjeta-lista-perfil {
+  background: #4a0808;
+  border-left: 3px solid var(--dorado, #d4af37);
+  border-radius: 6px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.enlace-lista-perfil {
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlace-lista-perfil h3 {
+  margin: 0;
+}
+
+.enlace-lista-perfil:hover {
+  color: var(--dorado, #d4af37);
+}
+
+.lista-listas-perfil {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Separación de la búsqueda en administración */
+.busqueda-admin {
+  margin-bottom: 20px;
+}
+
+/* Separación entre botones de gestión de reseñas */
+.funcion-tarjeta button {
+  margin: 6px;
+}
+
+/* ===== GESTIÓN DE PELÍCULAS ===== */
+
+.admin-peliculas-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.admin-pelicula-tarjeta {
+  padding: 15px 10px;
+}
+
+.admin-pelicula-poster {
+  display: block;
+  width: 100%;
+  max-width: 130px;
+  height: 180px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+  border-radius: 6px;
+}
+
+/* Tablets */
+@media (max-width: 900px) {
+  .admin-peliculas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Celulares */
+@media (max-width: 600px) {
+  .admin-peliculas-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== ESPACIADO DE GESTIÓN DE PELÍCULAS ===== */
+
+.admin-peliculas-agregar {
+  margin-bottom: 20px;
+}
+
+.admin-peliculas-busqueda {
+  margin-top: 5px;
+  margin-bottom: 25px;
+}
+
+.formulario-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 25px 0;
+  padding: 20px;
+}
+
+.formulario-admin label {
+  display: block;
+  margin-top: 5px;
+}
+
+.formulario-admin input,
+.formulario-admin textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 5px;
+}
+
+.formulario-admin button {
+  margin-top: 5px;
+}

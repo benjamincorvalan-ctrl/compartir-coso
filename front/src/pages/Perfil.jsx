@@ -3,7 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import {
   obtenerPerfil,
   alternarFavorito,
-  actualizarDescripcion
+  actualizarDescripcion,
+  obtenerMisListas,
+  obtenerListasUsuario,
+  crearLista,
+  quitarPeliculaLista,
+  eliminarLista
 } from "../api/client";
 import { Cargando, MensajeError, EstadoVacio } from "../components/EstadoUI";
 
@@ -36,6 +41,16 @@ export default function Perfil({ usuarioActivo }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
+  const [listas, setListas] = useState([]);
+  const [cargandoListas, setCargandoListas] = useState(true);
+  const [errorListas, setErrorListas] = useState(null);
+
+  const [mostrarFormularioLista, setMostrarFormularioLista] = useState(false);
+  const [nombreLista, setNombreLista] = useState("");
+  const [descripcionLista, setDescripcionLista] = useState("");
+  const [listaPublica, setListaPublica] = useState(false);
+  const [creandoLista, setCreandoLista] = useState(false);
+
   // Estado para "Sobre mí"
   const [editandoBio, setEditandoBio] = useState(false);
   const [textoBio, setTextoBio] = useState("");
@@ -66,6 +81,33 @@ export default function Perfil({ usuarioActivo }) {
     cargarPerfil();
   }, [cargarPerfil]);
 
+  useEffect(() => {
+  const cargarListas = async () => {
+    if (!usuarioObjetivo) {
+      setListas([]);
+      setCargandoListas(false);
+      return;
+    }
+
+    try {
+      setCargandoListas(true);
+      setErrorListas(null);
+
+      const data = esPropietario
+        ? await obtenerMisListas()
+        : await obtenerListasUsuario(usuarioObjetivo);
+
+      setListas(data);
+    } catch (err) {
+      setErrorListas(err.message);
+    } finally {
+      setCargandoListas(false);
+    }
+  };
+
+  cargarListas();
+}, [usuarioObjetivo, esPropietario]);
+
   const guardarBio = async (e) => {
     e.preventDefault();
     try {
@@ -90,6 +132,75 @@ export default function Perfil({ usuarioActivo }) {
       ...prev,
       favoritos: prev.favoritos.filter((p) => p.id !== peliculaId)
     }));
+  };
+
+  const manejarQuitarDeLista = async (listaId, peliculaId) => {
+  if (!window.confirm("¿Quitar esta película de la lista?")) return;
+
+  try {
+    await quitarPeliculaLista(listaId, peliculaId);
+
+    setListas((prev) =>
+      prev.map((lista) =>
+        lista._id === listaId
+          ? {
+              ...lista,
+              peliculas: lista.peliculas.filter(
+                (peli) => peli.id !== peliculaId
+              )
+            }
+          : lista
+      )
+    );
+  } catch (err) {
+    alert(err.message);
+  }
+  };
+
+  const manejarEliminarLista = async (listaId, nombreLista) => {
+  if (!window.confirm(`¿Estás seguro de que quieres eliminar la lista "${nombreLista}"? Esta acción no se puede deshacer.`)) {
+    return;
+  }
+
+  try {
+    await eliminarLista(listaId);
+
+    setListas((prev) =>
+      prev.filter((lista) => lista._id !== listaId)
+    );
+  } catch (err) {
+    alert(err.message);
+  }
+  };
+
+  const manejarCrearLista = async (e) => {
+  e.preventDefault();
+
+    if (!nombreLista.trim()) {
+      alert("Debes introducir un nombre para la lista.");
+      return;
+    }
+
+    try {
+      setCreandoLista(true);
+
+      const nuevaLista = await crearLista({
+        nombre: nombreLista.trim(),
+        descripcion: descripcionLista.trim(),
+        publica: listaPublica
+      });
+
+      setListas((prev) => [nuevaLista, ...prev]);
+
+      setNombreLista("");
+      setDescripcionLista("");
+      setListaPublica(false);
+      setMostrarFormularioLista(false);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setCreandoLista(false);
+    }
   };
 
   const fechaIngresoFormateada = formatearFechaIngreso(perfil?.fechaCreacion);
@@ -191,6 +302,7 @@ export default function Perfil({ usuarioActivo }) {
                       value={textoBio}
                       onChange={(e) => setTextoBio(e.target.value.slice(0, 150))}
                       style={{
+                        margin: "4px",
                         width: "100%",
                         padding: 0,
                         border: "none",
@@ -236,7 +348,7 @@ export default function Perfil({ usuarioActivo }) {
                         style={{
                           padding: "4px 14px",
                           fontSize: "0.82rem",
-                          margin: 0
+                          margin: "4px"
                         }}
                       >
                         {guardandoBio ? "Guardando..." : "Guardar"}
@@ -247,7 +359,7 @@ export default function Perfil({ usuarioActivo }) {
                   <div>
                     <p
                       style={{
-                        margin: 0,
+                        margin: "4px",
                         minHeight: "42px",
                         color: perfil.descripcion ? "#fff" : "rgba(255, 255, 255, 0.55)",
                         fontStyle: perfil.descripcion ? "normal" : "italic",
@@ -273,7 +385,7 @@ export default function Perfil({ usuarioActivo }) {
                           style={{
                             padding: "4px 12px",
                             fontSize: "0.8rem",
-                            margin: 0
+                            margin: "4px"
                           }}
                           onClick={() => {
                             setTextoBio((perfil.descripcion || "").slice(0, 150));
@@ -308,7 +420,7 @@ export default function Perfil({ usuarioActivo }) {
                     <article key={peli.id} className="tarjeta-perfil-item">
                       <Link to={`/pelicula/${peli.id}`}>
                         <img src={peli.poster} alt={`Afiche de ${peli.titulo}`} />
-                        <p style={{ padding: "8px", margin: 0, fontWeight: "bold" }}>
+                        <p style={{ padding: "8px", margin: "4px", fontWeight: "bold" }}>
                           {peli.titulo}
                         </p>
                       </Link>
@@ -324,6 +436,105 @@ export default function Perfil({ usuarioActivo }) {
                     </article>
                   ))}
                 </div>
+              )}
+            </section>
+
+            <section className="seccion-perfil">
+              <h2 className="titulo-seccion-perfil">
+                {esPropietario ? "Mis listas" : `Listas de ${perfil.usuario}`}
+              </h2>
+              {esPropietario && (
+                <div style={{ marginBottom: "20px" }}>
+                  <button
+                    type="button"
+                    className="btn-revelar"
+                    onClick={() => setMostrarFormularioLista((prev) => !prev)}
+                  >
+                    {mostrarFormularioLista ? "Cancelar" : "Crear lista"}
+                  </button>
+
+                  {mostrarFormularioLista && (
+                    <form onSubmit={manejarCrearLista}>
+                      <input
+                        type="text"
+                        placeholder="Nombre de la lista"
+                        maxLength={50}
+                        required
+                        value={nombreLista}
+                        onChange={(e) => setNombreLista(e.target.value)}
+                        style={{ margin: "4px" }}
+                      />
+
+                      <textarea
+                        placeholder="Descripción (opcional)"
+                        maxLength={200}
+                        value={descripcionLista}
+                        onChange={(e) => setDescripcionLista(e.target.value)}
+                        style={{ margin: "4px" }}
+                      />
+
+                      <label style={{ display: "block", marginBottom: "8px" }}>
+                        <input
+                          type="checkbox"
+                          checked={listaPublica}
+                          onChange={(e) => setListaPublica(e.target.checked)}
+                        />
+                        Lista pública
+                      </label>
+
+                      <button
+                        type="submit"
+                        className="btn-revelar"
+                        disabled={creandoLista}
+                      >
+                        {creandoLista ? "Creando..." : "Guardar lista"}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              )}
+              {cargandoListas ? (
+                <Cargando mensaje="Cargando listas..." />
+              ) : errorListas ? (
+                <MensajeError mensaje={errorListas} />
+              ) : listas.length === 0 ? (
+                <EstadoVacio
+                  mensaje={
+                    esPropietario
+                      ? "Todavía no has creado ninguna lista."
+                      : `${perfil.usuario} todavía no tiene listas públicas.`
+                  }
+                />
+              ) : (
+              <div className="lista-listas-perfil">
+                {listas.map((lista) => (
+              <article key={lista._id} className="tarjeta-lista-perfil">
+                  <Link
+                    to={`/listas/${lista._id}`}
+                    state={{
+                      desdePerfil: esPropietario
+                        ? "/perfil"
+                        : `/perfil/${encodeURIComponent(perfil.usuario)}`
+                    }}
+                    className="enlace-lista-perfil"
+                  >
+                    <h3>{lista.nombre}</h3>
+                  </Link>
+                  {esPropietario && (
+                    <button
+                      type="button"
+                      className="btn-quitar-favorito"
+                      onClick={() =>
+                        manejarEliminarLista(lista._id, lista.nombre)
+                      }
+                      style={{ margin: "4px" }}
+                    > 
+                      Eliminar lista
+                    </button>
+                    )}
+                  </article>
+                ))}
+              </div>
               )}
             </section>
 
@@ -346,7 +557,7 @@ export default function Perfil({ usuarioActivo }) {
                     <article key={r._id} className="tarjeta-resena-perfil">
                       <div className="cabecera-resena-perfil">
                         <Link to={`/pelicula/${r.peliculaId}`} className="enlace-dorado">
-                          Película: {r.peliculaId}
+                          {r.peliculaTitulo}
                         </Link>
                         <span className="resena-estrellas">{"★".repeat(r.estrellas)}</span>
                       </div>

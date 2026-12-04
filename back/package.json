@@ -1,0 +1,21 @@
+{
+  "name": "cinebit-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API y persistencia MongoDB para CineBit",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "connect-mongo": "^6.0.0",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-session": "^1.19.0",
+    "mongoose": "^8.0.0"
+  }
+}
