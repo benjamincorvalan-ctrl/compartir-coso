@@ -1,24 +1,21 @@
-
 const Resena = require('../models/esquemaReseña');
+const Pelicula = require('../models/Pelicula');
 
 // CREAR RESEÑA
 exports.crearResena = async (req, res) => {
   try {
-    const { peliculaId, puntuacion } = req.body;
-
-    const idPelicula = Number(peliculaId);
+    const { peliculaId, puntuacion, texto } = req.body || {};
 
     if (
-      peliculaId === undefined ||
-      peliculaId === null ||
-      peliculaId === '' ||
-      !Number.isSafeInteger(idPelicula) ||
-      idPelicula <= 0
+      typeof peliculaId !== 'string' ||
+      !/^[a-z0-9-]+$/.test(peliculaId.trim())
     ) {
       return res.status(400).json({
         error: 'Identificador de película inválido.'
       });
     }
+
+    const idPelicula = peliculaId.trim();
 
     if (
       !Number.isInteger(puntuacion) ||
@@ -30,10 +27,29 @@ exports.crearResena = async (req, res) => {
       });
     }
 
+    if (
+      typeof texto !== 'string' ||
+      !texto.trim() ||
+      texto.trim().length > 2000
+    ) {
+      return res.status(400).json({
+        error: 'La reseña debe tener entre 1 y 2000 caracteres.'
+      });
+    }
+
+    const peliculaExiste = await Pelicula.exists({ id: idPelicula });
+
+    if (!peliculaExiste) {
+      return res.status(404).json({
+        error: 'La película no existe.'
+      });
+    }
+
     const nuevaResena = await Resena.create({
       usuarioId: req.usuario.id,
       peliculaId: idPelicula,
-      puntuacion
+      puntuacion,
+      texto: texto.trim()
     });
 
     return res.status(201).json({
@@ -60,14 +76,22 @@ exports.crearResena = async (req, res) => {
 // OBTENER RESEÑAS DE UNA PELÍCULA
 exports.obtenerResenas = async (req, res) => {
   try {
-    const peliculaId = Number(req.params.peliculaId);
+    const peliculaId = req.params.peliculaId;
 
     if (
-      !Number.isSafeInteger(peliculaId) ||
-      peliculaId <= 0
+      typeof peliculaId !== 'string' ||
+      !/^[a-z0-9-]+$/.test(peliculaId)
     ) {
       return res.status(400).json({
         error: 'Identificador de película inválido.'
+      });
+    }
+
+    const peliculaExiste = await Pelicula.exists({ id: peliculaId });
+
+    if (!peliculaExiste) {
+      return res.status(404).json({
+        error: 'La película no existe.'
       });
     }
 
@@ -111,7 +135,7 @@ exports.obtenerResenas = async (req, res) => {
 exports.actualizarResena = async (req, res) => {
   try {
     const { id } = req.params;
-    const { puntuacion } = req.body;
+    const { puntuacion, texto } = req.body || {};
 
     if (!require('mongoose').isValidObjectId(id)) {
       return res.status(400).json({
@@ -129,13 +153,24 @@ exports.actualizarResena = async (req, res) => {
       });
     }
 
+    if (
+      typeof texto !== 'string' ||
+      !texto.trim() ||
+      texto.trim().length > 2000
+    ) {
+      return res.status(400).json({
+        error: 'La reseña debe tener entre 1 y 2000 caracteres.'
+      });
+    }
+
     const resena = await Resena.findOneAndUpdate(
       {
         _id: id,
         usuarioId: req.usuario.id
       },
       {
-        puntuacion
+        puntuacion,
+        texto: texto.trim()
       },
       {
         new: true,
@@ -195,6 +230,25 @@ exports.eliminarResena = async (req, res) => {
 
     return res.status(500).json({
       error: 'No se pudo eliminar la reseña.'
+    });
+  }
+
+};
+
+// OBTENER TODAS LAS RESEÑAS
+exports.obtenerTodasResenas = async (req, res) => {
+  try {
+    const resenas = await Resena.find()
+      .populate('usuarioId', 'usuario')
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json(resenas);
+
+  } catch (error) {
+    console.error('Error al obtener reseñas:', error);
+
+    return res.status(500).json({
+      error: 'No se pudieron obtener las reseñas.'
     });
   }
 };

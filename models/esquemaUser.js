@@ -26,6 +26,20 @@ const esquemaUsuario = new mongoose.Schema(
       type: Date,
       required: true
     },
+    descripcion: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+      default: ''
+    },
+    favoritos: {
+      type: [{
+        type: String,
+        trim: true,
+        match: /^[a-z0-9-]+$/
+      }],
+      default: []
+    },
     rol: {
       type: String,
       enum: ['usuario', 'admin'],

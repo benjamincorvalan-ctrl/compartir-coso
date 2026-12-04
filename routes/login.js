@@ -46,6 +46,7 @@ router.post('/', async (req, res, next) => {
         error: 'Usuario o contraseña incorrectos.'
       });
     }
+
     await new Promise((resolve, reject) => {
       req.session.regenerate((error) => {
         if (error) return reject(error);
@@ -68,6 +69,8 @@ router.post('/', async (req, res, next) => {
         id: cuenta._id,
         usuario: cuenta.usuario,
         correo: cuenta.correo,
+        fechaNacimiento: cuenta.fechaNacimiento,
+        createdAt: cuenta.createdAt,
         rol: cuenta.rol
       }
     });
@@ -101,6 +104,7 @@ router.get('/sesion', async (req, res, next) => {
         usuario: cuenta.usuario,
         correo: cuenta.correo,
         fechaNacimiento: cuenta.fechaNacimiento,
+        createdAt: cuenta.createdAt,
         rol: cuenta.rol
       }
     });
@@ -109,6 +113,7 @@ router.get('/sesion', async (req, res, next) => {
     next(error);
   }
 });
+
 router.post('/logout', (req, res, next) => {
   req.session.destroy((error) => {
     if (error) {
@@ -127,10 +132,12 @@ router.post('/logout', (req, res, next) => {
     });
   });
 });
+
 router.get('/admin', requiereAutenticacion, requiereAdmin, (req, res) => {
   return res.status(200).json({
     mensaje: 'Acceso de administrador autorizado.',
     usuario: req.usuario
   });
 });
+
 module.exports = router;

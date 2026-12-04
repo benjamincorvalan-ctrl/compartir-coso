@@ -10,9 +10,17 @@ const esquemaResena = new mongoose.Schema(
     },
 
     peliculaId: {
-      type: Number,
+      type: String,
       required: true,
-      min: 1
+      trim: true,
+      match: /^[a-z0-9-]+$/
+    },
+
+    texto: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 2000
     },
 
     puntuacion: {
